@@ -133,6 +133,7 @@ obj/mma/general.o: src/mma/general.cu src/mma/../common/cu_commons.h \
   /nsk/lib/eigen3/../frost/src/mma/include.h \
   /nsk/lib/eigen3/../frost/src/mma/general.h \
   /nsk/lib/eigen3/../frost/src/pool/include.h \
+  /nsk/lib/eigen3/../frost/src/pool/cache.h \
   /nsk/lib/eigen3/../frost/src/pool/pool.h \
   /nsk/lib/eigen3/../frost/src/processing/include.h \
   /nsk/lib/eigen3/../frost/src/processing/img.h \
@@ -277,6 +278,7 @@ src/../../../src/nsk_cpp.h:
 /nsk/lib/eigen3/../frost/src/mma/include.h:
 /nsk/lib/eigen3/../frost/src/mma/general.h:
 /nsk/lib/eigen3/../frost/src/pool/include.h:
+/nsk/lib/eigen3/../frost/src/pool/cache.h:
 /nsk/lib/eigen3/../frost/src/pool/pool.h:
 /nsk/lib/eigen3/../frost/src/processing/include.h:
 /nsk/lib/eigen3/../frost/src/processing/img.h:

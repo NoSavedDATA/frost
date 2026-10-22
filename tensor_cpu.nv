@@ -5,8 +5,8 @@ class tensor_cpu
 	array<int> dims
 
 	ctor(array<int> wb_dims, array<int> data_dims)
-		int dims_prod = data_dims.prod()
-		int size = 2*wb_dims.prod()*dims_prod*4
+		int dims_prod = data_dims reduce *
+		int size = 2*(wb_dims reduce *)*dims_prod*4
 		self.x = cumalloc_host(size)
 		self.num_workers = wb_dims[0]
 		self.bs = wb_dims[1]
@@ -30,5 +30,14 @@ class tensor_cpu
 		var x = ret.cupool(self.bs*self.ld)
 		self.w_loadswitch[w] = (1-self.w_loadswitch[w])
 		gpu_tensor t = new gpu_tensor(self.dims, "none")
+		t.ptr = x
+		return t
+
+
+	def gpu_tensor load_owned(int w)
+		float_cpu ret = self.x offby ((self.w_loadswitch[w]*self.num_workers + w)*self.bs)*self.ld
+		var x = ret.cupool(self.bs*self.ld)
+		self.w_loadswitch[w] = (1-self.w_loadswitch[w])
+		gpu_tensor t = own gpu_tensor(self.dims, "none")
 		t.ptr = x
 		return t

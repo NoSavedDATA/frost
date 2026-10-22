@@ -1,6 +1,6 @@
 obj/initialize/initialize.o: src/initialize/initialize.cu \
   src/initialize/initialize.h src/initialize/../pool/include.h \
-  src/initialize/../pool/pool.h src/../../../src/nsk_cpp.h \
+  src/initialize/../pool/cache.h src/../../../src/nsk_cpp.h \
   src/../../../src/runtime/include.h \
   src/../../../src/runtime/char_pool/include.h \
   src/../../../src/runtime/char_pool/char_pool.h \
@@ -101,7 +101,7 @@ obj/initialize/initialize.o: src/initialize/initialize.cu \
   src/../../../src/runtime/profiler/profiler.h \
   src/../../../src/runtime/threads/include.h \
   src/../../../src/runtime/prebuild/prebuild.h \
-  src/initialize/../cuda_kernels/include.h \
+  src/initialize/../pool/pool.h src/initialize/../cuda_kernels/include.h \
   src/initialize/../cuda_kernels/../../../../src/nsk_cpp.h \
   src/initialize/../cuda_kernels/activation_functions/include.h \
   src/initialize/../cuda_kernels/activation_functions/activation_kernels.h \
@@ -130,7 +130,7 @@ obj/initialize/initialize.o: src/initialize/initialize.cu \
   src/../../../src/libs_llvm/../compiler_frontend/tokenizers/std_tokenizer.h \
   src/../../../src/libs_llvm/../compiler_frontend/parsers/include.h \
   src/../../../src/libs_llvm/../compiler_frontend/parsers/class_parser.h \
-  src/../../../src/libs_llvm/../compiler_frontend/codegen.h \
+  src/../../../src/libs_llvm/../compiler_frontend/expressions.h \
   /usr/lib/llvm-21/include/llvm/IR/Value.h \
   /usr/lib/llvm-21/include/llvm-c/Types.h \
   /usr/lib/llvm-21/include/llvm-c/DataTypes.h \
@@ -158,6 +158,8 @@ obj/initialize/initialize.o: src/initialize/initialize.cu \
   /usr/lib/llvm-21/include/llvm/Support/Alignment.h \
   /usr/lib/llvm-21/include/llvm/Support/MathExtras.h \
   /usr/lib/llvm-21/include/llvm/IR/Value.def \
+  src/../../../src/libs_llvm/../compiler_frontend/../runtime/data_types/data_tree.h \
+  src/../../../src/libs_llvm/../compiler_frontend/../runtime/compiler_frontend/parser_struct.h \
   src/../../../src/libs_llvm/../compiler_frontend/../KaleidoscopeJIT.h \
   /usr/lib/llvm-21/include/llvm/ExecutionEngine/Orc/CompileOnDemandLayer.h \
   /usr/lib/llvm-21/include/llvm/ADT/APInt.h \
@@ -387,10 +389,15 @@ obj/initialize/initialize.o: src/initialize/initialize.cu \
   /usr/lib/llvm-21/include/llvm/Support/CFGDiff.h \
   /usr/lib/llvm-21/include/llvm/Support/CFGUpdate.h \
   /usr/lib/llvm-21/include/llvm/Support/GenericDomTree.h \
-  src/../../../src/libs_llvm/../compiler_frontend/../runtime/compiler_frontend/parser_struct.h \
   src/../../../src/libs_llvm/../compiler_frontend/../compiler_frontend/expressions.h \
-  src/../../../src/libs_llvm/../compiler_frontend/../compiler_frontend/../runtime/data_types/data_tree.h \
-  src/../../../src/libs_llvm/../compiler_frontend/../compiler_frontend/../runtime/compiler_frontend/parser_struct.h \
+  src/../../../src/libs_llvm/../compiler_frontend/scope.h \
+  src/../../../src/libs_llvm/../compiler_frontend/../runtime/common/extension_functions.h \
+  src/../../../src/libs_llvm/../compiler_frontend/../runtime/data_types/include.h \
+  src/../../../src/libs_llvm/../compiler_frontend/../simd/include.h \
+  src/../../../src/libs_llvm/../compiler_frontend/../simd/codegen.h \
+  src/../../../src/libs_llvm/../compiler_frontend/../simd/../nsk_cpp_llvm.h \
+  src/../../../src/libs_llvm/../compiler_frontend/../simd/ops.h \
+  src/../../../src/libs_llvm/../compiler_frontend/logging.h \
   src/../../../src/libs_llvm/../compiler_frontend/modules.h \
   /usr/lib/llvm-21/include/llvm/IR/IRBuilder.h \
   /usr/lib/llvm-21/include/llvm/IR/ConstantFolder.h \
@@ -401,20 +408,25 @@ obj/initialize/initialize.o: src/initialize/initialize.cu \
   /usr/lib/llvm-21/include/llvm/IR/Instructions.h \
   /usr/lib/llvm-21/include/llvm/IR/CmpPredicate.h \
   /usr/lib/llvm-21/include/llvm/IR/Verifier.h \
-  src/../../../src/libs_llvm/../compiler_frontend/logging.h \
-  src/../../../src/libs_llvm/../compiler_frontend/expressions.h \
+  src/../../../src/libs_llvm/../compiler_frontend/parser.h \
+  src/../../../src/libs_llvm/../compiler_frontend/tokenizer.h \
+  src/../../../src/libs_llvm/../compiler_frontend/../runtime/compiler_frontend/global_vars.h \
+  src/../../../src/libs_llvm/../compiler_frontend/ownership/include.h \
+  src/../../../src/libs_llvm/../compiler_frontend/ownership/../../nsk_cpp.h \
+  src/../../../src/libs_llvm/../compiler_frontend/ownership/../include.h \
+  src/../../../src/libs_llvm/../compiler_frontend/ownership/ownership.h \
+  src/../../../src/libs_llvm/../compiler_frontend/ownership/memid.h \
+  src/../../../src/libs_llvm/../compiler_frontend/ownership/lifetime.h \
+  src/../../../src/libs_llvm/../compiler_frontend/ownership/disown.h \
+  src/../../../src/libs_llvm/../compiler_frontend/escape_analysis.h \
+  src/../../../src/libs_llvm/../compiler_frontend/codegen.h \
   src/../../../src/libs_llvm/../compiler_frontend/function_ast.h \
   /usr/lib/llvm-21/include/llvm/Support/TargetSelect.h \
   /usr/lib/llvm-21/include/llvm/Config/TargetMCAs.def \
-  src/../../../src/libs_llvm/../compiler_frontend/libs_parser.h \
-  src/../../../src/libs_llvm/../compiler_frontend/../runtime/data_types/data_tree.h \
-  src/../../../src/libs_llvm/../compiler_frontend/parser.h \
-  src/../../../src/libs_llvm/../compiler_frontend/../runtime/data_types/include.h \
-  src/../../../src/libs_llvm/../compiler_frontend/tokenizer.h \
-  src/../../../src/libs_llvm/../compiler_frontend/../runtime/compiler_frontend/global_vars.h
+  src/../../../src/libs_llvm/../compiler_frontend/libs_parser.h
 src/initialize/initialize.h:
 src/initialize/../pool/include.h:
-src/initialize/../pool/pool.h:
+src/initialize/../pool/cache.h:
 src/../../../src/nsk_cpp.h:
 src/../../../src/runtime/include.h:
 src/../../../src/runtime/char_pool/include.h:
@@ -516,6 +528,7 @@ src/../../../src/runtime/profiler/include.h:
 src/../../../src/runtime/profiler/profiler.h:
 src/../../../src/runtime/threads/include.h:
 src/../../../src/runtime/prebuild/prebuild.h:
+src/initialize/../pool/pool.h:
 src/initialize/../cuda_kernels/include.h:
 src/initialize/../cuda_kernels/../../../../src/nsk_cpp.h:
 src/initialize/../cuda_kernels/activation_functions/include.h:
@@ -545,7 +558,7 @@ src/../../../src/libs_llvm/../compiler_frontend/tokenizers/tokenizer_if.h:
 src/../../../src/libs_llvm/../compiler_frontend/tokenizers/std_tokenizer.h:
 src/../../../src/libs_llvm/../compiler_frontend/parsers/include.h:
 src/../../../src/libs_llvm/../compiler_frontend/parsers/class_parser.h:
-src/../../../src/libs_llvm/../compiler_frontend/codegen.h:
+src/../../../src/libs_llvm/../compiler_frontend/expressions.h:
 /usr/lib/llvm-21/include/llvm/IR/Value.h:
 /usr/lib/llvm-21/include/llvm-c/Types.h:
 /usr/lib/llvm-21/include/llvm-c/DataTypes.h:
@@ -573,6 +586,8 @@ src/../../../src/libs_llvm/../compiler_frontend/codegen.h:
 /usr/lib/llvm-21/include/llvm/Support/Alignment.h:
 /usr/lib/llvm-21/include/llvm/Support/MathExtras.h:
 /usr/lib/llvm-21/include/llvm/IR/Value.def:
+src/../../../src/libs_llvm/../compiler_frontend/../runtime/data_types/data_tree.h:
+src/../../../src/libs_llvm/../compiler_frontend/../runtime/compiler_frontend/parser_struct.h:
 src/../../../src/libs_llvm/../compiler_frontend/../KaleidoscopeJIT.h:
 /usr/lib/llvm-21/include/llvm/ExecutionEngine/Orc/CompileOnDemandLayer.h:
 /usr/lib/llvm-21/include/llvm/ADT/APInt.h:
@@ -802,10 +817,15 @@ src/../../../src/libs_llvm/../compiler_frontend/../KaleidoscopeJIT.h:
 /usr/lib/llvm-21/include/llvm/Support/CFGDiff.h:
 /usr/lib/llvm-21/include/llvm/Support/CFGUpdate.h:
 /usr/lib/llvm-21/include/llvm/Support/GenericDomTree.h:
-src/../../../src/libs_llvm/../compiler_frontend/../runtime/compiler_frontend/parser_struct.h:
 src/../../../src/libs_llvm/../compiler_frontend/../compiler_frontend/expressions.h:
-src/../../../src/libs_llvm/../compiler_frontend/../compiler_frontend/../runtime/data_types/data_tree.h:
-src/../../../src/libs_llvm/../compiler_frontend/../compiler_frontend/../runtime/compiler_frontend/parser_struct.h:
+src/../../../src/libs_llvm/../compiler_frontend/scope.h:
+src/../../../src/libs_llvm/../compiler_frontend/../runtime/common/extension_functions.h:
+src/../../../src/libs_llvm/../compiler_frontend/../runtime/data_types/include.h:
+src/../../../src/libs_llvm/../compiler_frontend/../simd/include.h:
+src/../../../src/libs_llvm/../compiler_frontend/../simd/codegen.h:
+src/../../../src/libs_llvm/../compiler_frontend/../simd/../nsk_cpp_llvm.h:
+src/../../../src/libs_llvm/../compiler_frontend/../simd/ops.h:
+src/../../../src/libs_llvm/../compiler_frontend/logging.h:
 src/../../../src/libs_llvm/../compiler_frontend/modules.h:
 /usr/lib/llvm-21/include/llvm/IR/IRBuilder.h:
 /usr/lib/llvm-21/include/llvm/IR/ConstantFolder.h:
@@ -816,14 +836,19 @@ src/../../../src/libs_llvm/../compiler_frontend/modules.h:
 /usr/lib/llvm-21/include/llvm/IR/Instructions.h:
 /usr/lib/llvm-21/include/llvm/IR/CmpPredicate.h:
 /usr/lib/llvm-21/include/llvm/IR/Verifier.h:
-src/../../../src/libs_llvm/../compiler_frontend/logging.h:
-src/../../../src/libs_llvm/../compiler_frontend/expressions.h:
+src/../../../src/libs_llvm/../compiler_frontend/parser.h:
+src/../../../src/libs_llvm/../compiler_frontend/tokenizer.h:
+src/../../../src/libs_llvm/../compiler_frontend/../runtime/compiler_frontend/global_vars.h:
+src/../../../src/libs_llvm/../compiler_frontend/ownership/include.h:
+src/../../../src/libs_llvm/../compiler_frontend/ownership/../../nsk_cpp.h:
+src/../../../src/libs_llvm/../compiler_frontend/ownership/../include.h:
+src/../../../src/libs_llvm/../compiler_frontend/ownership/ownership.h:
+src/../../../src/libs_llvm/../compiler_frontend/ownership/memid.h:
+src/../../../src/libs_llvm/../compiler_frontend/ownership/lifetime.h:
+src/../../../src/libs_llvm/../compiler_frontend/ownership/disown.h:
+src/../../../src/libs_llvm/../compiler_frontend/escape_analysis.h:
+src/../../../src/libs_llvm/../compiler_frontend/codegen.h:
 src/../../../src/libs_llvm/../compiler_frontend/function_ast.h:
 /usr/lib/llvm-21/include/llvm/Support/TargetSelect.h:
 /usr/lib/llvm-21/include/llvm/Config/TargetMCAs.def:
 src/../../../src/libs_llvm/../compiler_frontend/libs_parser.h:
-src/../../../src/libs_llvm/../compiler_frontend/../runtime/data_types/data_tree.h:
-src/../../../src/libs_llvm/../compiler_frontend/parser.h:
-src/../../../src/libs_llvm/../compiler_frontend/../runtime/data_types/include.h:
-src/../../../src/libs_llvm/../compiler_frontend/tokenizer.h:
-src/../../../src/libs_llvm/../compiler_frontend/../runtime/compiler_frontend/global_vars.h:

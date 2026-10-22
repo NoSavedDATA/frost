@@ -16,13 +16,14 @@ kernel void relu_backward_kernel(float[] y, float[] dx, float[] dy, int n)
 
 
 def gpu_tensor relu(gpu_tensor x)
-	gpu_tensor ret = new gpu_tensor(x.dims, "zeros_pool")
+	gpu_tensor ret = own gpu_tensor(x.dims.copy(), "zeros_cache")
+	#gpu_tensor ret = new gpu_tensor(x.dims, "zeros_pool")
 	launch [x.dims_prod/|1024] [1024] relu_kernel(
 							ret.ptr offby 0, x.ptr offby 0, x.dims_prod)
 
 	ret.shall_prop = x.shall_prop
 	if x.shall_prop
-		$backprop.register([x], [ret], "relu")
+		&backprop.register([x], [ret], "relu")
 	return ret
 
 def int relu_backward(array<gpu_tensor> inp, array<gpu_tensor> out, any module)

@@ -14,41 +14,38 @@
 #include "activation_functions/activation_kernels.h"
 #include "include.h"
 
-extern "C" void *add_tensors(Scope_Struct *scope_struct, void *x, void *y, int dims) {
+extern "C" float *add_tensors(Scope_Struct *scope_struct, float *x, float *y, int dims) {
     int tid = scope_struct->thread_id;
     cudaStream_t stream = ThreadsStream[tid];
-    void **z = allocate<void*>(scope_struct, 1, "float_pp");
-    float *tensor_ptr = tarena.Allocate<float>(dims);
-    *z = tensor_ptr;
+    // float *tensor_ptr = tarena.Allocate<float>(dims);
+    float *z = __tcache__.Allocate<float>(dims);
 
-    add_forward<<<(dims+255)/256, 256, 0, stream>>>(*((float**)z), *((float**)x), *((float**)y), dims);
-    return (void*)z;
+    add_forward<<<(dims+255)/256, 256, 0, stream>>>(z, x, y, dims);
+    return z;
 }
 
-extern "C" float acc_tensors(Scope_Struct *scope_struct, void *x, void *y, int dims) {
+extern "C" float acc_tensors(Scope_Struct *scope_struct, float *x, float *y, int dims) {
     int tid = scope_struct->thread_id;
     cudaStream_t stream = ThreadsStream[tid];
 
-    add_inplace<<<(dims+255)/256, 256, 0, stream>>>(*((float**)x), *((float**)y), dims);
+    add_inplace<<<(dims+255)/256, 256, 0, stream>>>(x, y, dims);
     return 0;
 }
 
-extern "C" void *mma_tensors(Scope_Struct *scope_struct, void *x, void *y, int m, int n, int p) {
+extern "C" float *mma_tensors(Scope_Struct *scope_struct, float *x, float *y, int m, int n, int p) {
     int tid = scope_struct->thread_id;
     cudaStream_t stream = ThreadsStream[tid];
 
-    void **z = allocate<void*>(scope_struct, 1, "float_pp");
-    float *tensor_ptr = tarena.Allocate<float>(m*p);
-    *z = tensor_ptr;
+    float *z = tarena.Allocate<float>(m*p);
 
-    matmul_forward(*(float**)z, *(float**)x, *(float**)y,
+    matmul_forward(z, x, y,
                   m, n, p, tid);
 
-    return (void*)z;
+    return z;
 }
 
 
-extern "C" void *relu_k(Scope_Struct *scope_struct, void *x, int dims_prod) {
+extern "C" float *relu_k(Scope_Struct *scope_struct, float *x, int dims_prod) {
   int tid = scope_struct->thread_id;
   cudaStream_t stream = ThreadsStream[tid];
 
@@ -56,14 +53,12 @@ extern "C" void *relu_k(Scope_Struct *scope_struct, void *x, int dims_prod) {
   CalculateGridAndBlockSizes(dims_prod, grid_size, block_size);
   float *out = tarena.Allocate<float>(dims_prod);
   
-  relu_forward<<<grid_size, block_size, 0, stream>>>(*(float**)x, out, dims_prod);
+  relu_forward<<<grid_size, block_size, 0, stream>>>(x, out, dims_prod);
 
-  void **z = allocate<void*>(scope_struct, 1, "float_pp");
-  *z = out;
-  return (void*)z;
+  return out;
 }
 extern "C" int relu_backward_k(Scope_Struct *scope_struct,
-                               void *y, void *dinp, void *dout,
+                               float *y, float *dinp, float *dout,
                                int dims_prod) {
   int tid = scope_struct->thread_id;
   cudaStream_t stream = ThreadsStream[tid];
@@ -71,12 +66,12 @@ extern "C" int relu_backward_k(Scope_Struct *scope_struct,
   int grid_size, block_size;
   CalculateGridAndBlockSizes(dims_prod, grid_size, block_size);
   
-  relu_backward1<<<grid_size, block_size, 0, stream>>>(*(float**)y, *(float**)dinp, *(float**)dout, dims_prod);
+  relu_backward1<<<grid_size, block_size, 0, stream>>>(y, dinp, dout, dims_prod);
 
   return 0;
 }
 
-extern "C" void *softmax_k(Scope_Struct *scope_struct, void *x, int M, int N) {
+extern "C" void *softmax_k(Scope_Struct *scope_struct, float *x, int M, int N) {
   int tid = scope_struct->thread_id;
   cudaStream_t stream = ThreadsStream[tid];
   int dims_prod = M*N;
@@ -88,7 +83,7 @@ extern "C" void *softmax_k(Scope_Struct *scope_struct, void *x, int M, int N) {
   int shared_mem_size = 2 * block_size / 32 * sizeof(float);
   float *probs = tarena.Allocate<float>(dims_prod);
   
-  softmax_forward_kernel4<<<grid_size, block_size, shared_mem_size, stream>>>(*(float**)x, probs, M, N);
+  softmax_forward_kernel4<<<grid_size, block_size, shared_mem_size, stream>>>(x, probs, M, N);
 
   void **z = allocate<void*>(scope_struct, 1, "float_pp");
   *z = probs;
@@ -140,7 +135,7 @@ extern "C" void neve_gpu_launch(char *fn, char *ptx,
 
                 std::cout << "LAUNCH ERROR" << "\n";
                 printf("%s: %s\n", name, str);
-                std::cout << ptx << "\n";
+                // std::cout << ptx << "\n";
                 abort();
             }
             

@@ -1,5 +1,5 @@
 obj/data_types/tensor.o: src/data_types/tensor.cu \
-  src/data_types/../pool/include.h src/data_types/../pool/pool.h \
+  src/data_types/../pool/include.h src/data_types/../pool/cache.h \
   src/../../../src/nsk_cpp.h src/../../../src/runtime/include.h \
   src/../../../src/runtime/char_pool/include.h \
   src/../../../src/runtime/char_pool/char_pool.h \
@@ -100,7 +100,7 @@ obj/data_types/tensor.o: src/data_types/tensor.cu \
   src/../../../src/runtime/profiler/profiler.h \
   src/../../../src/runtime/threads/include.h \
   src/../../../src/runtime/prebuild/prebuild.h \
-  src/data_types/../common/cu_commons.h \
+  src/data_types/../pool/pool.h src/data_types/../common/cu_commons.h \
   src/data_types/../cuda_kernels/calculate_grids.h \
   src/data_types/../cuda_threads/include.h \
   src/data_types/../cuda_threads/threads.h \
@@ -111,7 +111,7 @@ obj/data_types/tensor.o: src/data_types/tensor.cu \
   /nsk/lib/eigen3/../../src/nsk_cpp.h src/data_types/include.h \
   src/data_types/tensor.h
 src/data_types/../pool/include.h:
-src/data_types/../pool/pool.h:
+src/data_types/../pool/cache.h:
 src/../../../src/nsk_cpp.h:
 src/../../../src/runtime/include.h:
 src/../../../src/runtime/char_pool/include.h:
@@ -213,6 +213,7 @@ src/../../../src/runtime/profiler/include.h:
 src/../../../src/runtime/profiler/profiler.h:
 src/../../../src/runtime/threads/include.h:
 src/../../../src/runtime/prebuild/prebuild.h:
+src/data_types/../pool/pool.h:
 src/data_types/../common/cu_commons.h:
 src/data_types/../cuda_kernels/calculate_grids.h:
 src/data_types/../cuda_threads/include.h:

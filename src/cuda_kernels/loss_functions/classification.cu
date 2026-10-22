@@ -12,8 +12,8 @@
 #include "classification_kernels.h"
 
 extern "C" float ce_backward_kernel(Scope_Struct *scope_struct,
-                 void *dloss,
-                 void *y_hat, void *y,
+                 float *dloss,
+                 float *y_hat, float *y,
                  int M, int N) {
   int tid = scope_struct->thread_id;
   cudaStream_t stream = ThreadsStream[tid];
@@ -26,9 +26,9 @@ extern "C" float ce_backward_kernel(Scope_Struct *scope_struct,
   int shared_mem_size = 2 * block_size / 32 * sizeof(float);
   float *probs = tarena.Allocate<float>(dims_prod);
 
-  softmax_forward_kernel4<<<grid_size, block_size, shared_mem_size, stream>>>(*(float**)y_hat, probs, M, N);
+  softmax_forward_kernel4<<<grid_size, block_size, shared_mem_size, stream>>>(y_hat, probs, M, N);
   CalculateGridAndBlockSizes(dims_prod, grid_size, block_size);
-  crossentropy_idx_backward_kernel<<<grid_size, block_size, 0, stream>>>(*(float**)dloss, probs, *(float**)y, M, N);
+  crossentropy_idx_backward_kernel<<<grid_size, block_size, 0, stream>>>(dloss, probs, y, M, N);
   return 0;
 }
 

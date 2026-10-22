@@ -103,6 +103,7 @@ obj/cuda_kernels/loss_functions/classification.o: \
   src/cuda_kernels/loss_functions/../../cuda_threads/include.h \
   src/cuda_kernels/loss_functions/../../cuda_threads/threads.h \
   src/cuda_kernels/loss_functions/../../pool/include.h \
+  src/cuda_kernels/loss_functions/../../pool/cache.h \
   src/cuda_kernels/loss_functions/../../pool/pool.h \
   src/cuda_kernels/loss_functions/../../tensor/include.h \
   src/cuda_kernels/loss_functions/../../tensor/../../../../src/nsk_cpp.h \
@@ -217,6 +218,7 @@ src/../../../src/runtime/prebuild/prebuild.h:
 src/cuda_kernels/loss_functions/../../cuda_threads/include.h:
 src/cuda_kernels/loss_functions/../../cuda_threads/threads.h:
 src/cuda_kernels/loss_functions/../../pool/include.h:
+src/cuda_kernels/loss_functions/../../pool/cache.h:
 src/cuda_kernels/loss_functions/../../pool/pool.h:
 src/cuda_kernels/loss_functions/../../tensor/include.h:
 src/cuda_kernels/loss_functions/../../tensor/../../../../src/nsk_cpp.h:

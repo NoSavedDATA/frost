@@ -1,5 +1,6 @@
 class BackNode
-	array<gpu_tensor> inp, out
+	view array<gpu_tensor> inp
+	array<gpu_tensor> out
 	bool solved
 	str op
 	any module
@@ -11,12 +12,17 @@ class BackNode
 		self.module = nil
 
 		for _inp in inp
-			$backprop.grad_deps[_inp].append(self)
+			&backprop.grad_deps[_inp].append(self)
+	
+	def void disown()
+		#print("DISOWN BACKNODE " + self.op)
+		0
+
 
 class backprop
 	bool on
 	array<BackNode> ops
-	map<gpu_tensor, array<BackNode>> grad_deps
+	view map<gpu_tensor, array<BackNode>> grad_deps
 	map<str, Function<int, array<gpu_tensor>, array<gpu_tensor>, any>> backs
 	ctor()
 		self.on = true
@@ -33,6 +39,8 @@ class backprop
 					break
 			if shall_prop
 				self.backward_one(op)
+
+
 
 		self.ops.clear()
 		self.grad_deps.clear()
@@ -55,11 +63,33 @@ class backprop
 
 	def float register(array<gpu_tensor> inp, array<gpu_tensor> out, str op)
 		if self.on
-			self.ops.append(new BackNode(inp, out, op))
+			var node = own BackNode(inp, out, op)
+			self.ops.append(node)
 
 	def float register_module(array<gpu_tensor> inp, array<gpu_tensor> out, any module, str op)
 		if !self.on
 			return 0
-		var node = new BackNode(inp, out, op)
+		var node = own BackNode(inp, out, op)
 		node.module = module
 		self.ops.append(node)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

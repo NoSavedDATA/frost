@@ -9,16 +9,16 @@ class optim_info
 class gpu_tensor
 	array<int> dims
 	int dims_prod, type
-	float_pp ptr, d
+	float[] ptr, d
 	bf16_pp ptr_bf16, d_bf16
-	bool is_weight, shall_prop
-	array<BackNode> reqs
+	bool is_weight, shall_prop, is_view
 
 	ctor(array<int> dims, str init)
 		self.dims = dims
 		self.dims_prod = self.dims reduce *
 		self.is_weight = false
 		self.shall_prop = false
+		self.is_view = false
 		self.d = nil
 		self.type = float_t
 		if init=="xavu"
@@ -34,13 +34,16 @@ class gpu_tensor
 			self.ptr = kaiming_cuda(self.dims_prod, dims[0], dims[1],1.4241)
 			self.type = float_t
 		if init=="conv"
-			self.ptr = conv_w_cuda(self.dims_prod, dims[1]*dims[-2]*dims[-1], 0,1)
+			self.ptr = conv_w_cuda(self.dims_prod,dims[1]*dims[-2]*dims[-1],0,1)
 			self.type = float_t
 		if init=="randu"
 			self.ptr = randu_cuda(self.dims_prod)
 			self.type = float_t
 		if init=="zeros"
 			self.ptr = zeros_cuda(self.dims_prod)
+			self.type = float_t
+		if init=="zeros_cache"
+			self.ptr = zeros_cucache(self.dims_prod)
 			self.type = float_t
 		if init=="zeros_pool"
 			self.ptr = zeros_cuda_pool(self.dims_prod)
@@ -57,7 +60,7 @@ class gpu_tensor
 		if init=="none"
 			0
 
-	def float_pp getd()
+	def float[] getd()
 		if !self.d
 			self.d = zeros_cuda_pool(self.dims_prod)
 		if self.is_weight
@@ -71,13 +74,15 @@ class gpu_tensor
 	def float print()
 		print(" ")
 		self.print_dims()
+
 		if self.type==float_t
+			print_float_ptrC(self.ptr)
 			var z = self.ptr.cpu(self.dims_prod)
 			z.print(self.dims)
 		if self.type==bf16_t
 			var z = self.ptr_bf16.cpu(self.dims_prod)
 			z.print(self.dims)
-			0
+
 		self.print_dims()
 		print(" ")
 	def float printd()
@@ -105,11 +110,11 @@ class gpu_tensor
 		array<int> img_dims
 		img, img_dims = load_image(path, 3)
 		self.dims = img_dims
-		self.dims_prod = img_dims.prod()
-		self.ptr = img.cuda(img_dims.prod())
+		self.dims_prod = img_dims reduce *
+		self.ptr = img.cuda(img_dims reduce *)
 
-	def gpu_tensor view(array<int> dims)
-		if self.dims_prod != dims.prod()
+	def gpu_tensor reshape(array<int> dims)
+		if self.dims_prod != (dims reduce *)
 			int prod=1
 			bool has_neg=false
 			for i in dims
@@ -130,11 +135,50 @@ class gpu_tensor
 				_quit_()
 		gpu_tensor view_gpu_tensor = new gpu_tensor(dims, "none")
 		view_gpu_tensor.ptr = self.ptr
+		view_gpu_tensor.is_view = true
 		view_gpu_tensor.d = self.d
 		view_gpu_tensor.shall_prop = self.shall_prop
 		if self.shall_prop
-			$backprop.register([self], [view_gpu_tensor], "view")
+			&backprop.register([self], [view_gpu_tensor], "view")
 		return view_gpu_tensor
+
+
+	def gpu_tensor reshape_own(array<int> dims)
+		if self.dims_prod != (dims reduce *)
+			int prod=1
+			bool has_neg=false
+			for i in dims
+				if i==-1
+					has_neg=true
+				else
+					prod = prod * i
+			if has_neg
+				array<int> new_dims
+				for i in dims
+					if i==-1
+						new_dims.append(self.dims_prod//prod)
+					else
+						new_dims.append(i)
+				dims = new_dims
+			else
+				print("Incorrect view dims.")
+				_quit_()
+		gpu_tensor view_gpu_tensor = own gpu_tensor(dims, "none")
+		view_gpu_tensor.ptr = self.ptr
+		view_gpu_tensor.is_view = true
+		view_gpu_tensor.d = self.d
+		view_gpu_tensor.shall_prop = self.shall_prop
+		if self.shall_prop
+			&backprop.register([self], [view_gpu_tensor], "view")
+		return view_gpu_tensor
+
+	def void disown()
+		if self.is_view
+			return
+		#print("DISOWN TENSOR")
+		#print_void_ptrC(self)
+		self.ptr.cucachefree(self.dims_prod*4)
+
 
 
 
@@ -146,6 +190,6 @@ def gpu_tensor image_gpu_tensor(str path)
 	#print("open img ", path)
 	img, img_dims = load_image(path, 3)
 	gpu_tensor ret = new gpu_tensor(img_dims, "none")
-	ret.ptr = img.cuda(img_dims.prod())
+	ret.ptr = img.cuda(img_dims reduce *)
 	return ret
 

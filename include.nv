@@ -5,20 +5,28 @@ proto int sys cudaMemcpyAsync(any,any,i64,int,any)
 proto float_pp cumalloc(i64)
 proto float_cpu cumalloc_host(i64)
 
+
+proto int c_cudaMemcpy(any,any,i64,int)
+
 # float
 operation float_cpu float_cpu_int_offby
 operation float[] float_pp_int_offby
 
 proto float_cpu device_to_host(float_pp,i64)
 proto float_cpu float_pp_cpu(float_pp,i64)
+proto float_cpu float_buffer_cpu(float[],i64)
 proto int host_to_device(float_cpu,float_pp,i64)
 proto int float_cpu_print(float_cpu, array<int>)
 proto tuple<float_cpu, array<int>> load_image(str, int)
 
-proto float_pp float_cpu_cuda(float_cpu, int)
-proto float_pp float_cpu_cupool(float_cpu, int)
 
-proto float_pp cupool(int)
+proto float[] cucache_alloc_float(int)
+
+
+proto float[] float_cpu_cuda(float_cpu, int)
+proto float[] float_cpu_cupool(float_cpu, int)
+proto void float_buffer_cucachefree(float[], int)
+
 
 #bf16
 proto bf16_pp bf16_cpu_cuda(bf16_cpu, int)
@@ -49,11 +57,23 @@ import ops
 import relu
 
 
+def float[] float_buffer_cucache(float[] cpu_buffer, array<int> dims)
+	int N = dims reduce *
+	float[] ptr = cucache_alloc_float(N)
+	c_cudaMemcpy(ptr, cpu_buffer, N*4, 1)
+	return ptr
+
+
+	
+	
+	
+
+
 def int frost_prebuild()
-	$backprop.backs["add"] = add_backward
-	$backprop.backs["mma"] = mma_backward
-	$backprop.backs["relu"] = relu_backward
-	$backprop.backs["view"] = view_backward
-	$backprop.backs["mse"] = mse_backward
-	$backprop.backs["ce"] = ce_backward
+	&backprop.backs["add"] = add_backward
+	&backprop.backs["mma"] = mma_backward
+	&backprop.backs["relu"] = relu_backward
+	&backprop.backs["view"] = view_backward
+	&backprop.backs["mse"] = mse_backward
+	&backprop.backs["ce"] = ce_backward
 	return 0

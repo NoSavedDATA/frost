@@ -9,8 +9,8 @@
 
 
 extern "C" float mse_backward_kernel(Scope_Struct *scope_struct,
-                 void *dloss,
-                 void *y_hat, void *y,
+                 float *dloss,
+                 float *y_hat, float *y,
                  int dims_prod) {
   //std::cout << "MSE Backward" << "\n";
   int tid = scope_struct->thread_id;
@@ -19,7 +19,7 @@ extern "C" float mse_backward_kernel(Scope_Struct *scope_struct,
   int grid_size, block_size, shared_mem_size;
   CalculateGridAndBlockSizes(dims_prod, grid_size, block_size);
   
-  mse_kernel<<<grid_size, block_size, 0, stream>>>(*(float**)dloss, *(float**)y_hat, *(float**)y, dims_prod);
+  mse_kernel<<<grid_size, block_size, 0, stream>>>(dloss, y_hat, y, dims_prod);
   return 0;
 }
 

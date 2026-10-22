@@ -11,6 +11,8 @@
 #include "../common/cu_commons.h"
 #include "include.h"
 
+
+
 extern "C" int float_cpu_print(Scope_Struct *scope_struct, void *tensor, DT_array *vec){
   std::cout << "print: " << tensor << "\n";
   int thread_id = scope_struct->thread_id;

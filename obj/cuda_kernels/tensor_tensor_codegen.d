@@ -100,7 +100,8 @@ obj/cuda_kernels/tensor_tensor_codegen.o: \
   src/../../../src/runtime/profiler/profiler.h \
   src/../../../src/runtime/threads/include.h \
   src/../../../src/runtime/prebuild/prebuild.h \
-  src/cuda_kernels/../pool/include.h src/cuda_kernels/../pool/pool.h \
+  src/cuda_kernels/../pool/include.h src/cuda_kernels/../pool/cache.h \
+  src/cuda_kernels/../pool/pool.h \
   src/cuda_kernels/../common/cu_commons.h \
   src/cuda_kernels/../cuda_threads/include.h \
   src/cuda_kernels/../cuda_threads/threads.h \
@@ -245,6 +246,7 @@ src/../../../src/runtime/profiler/profiler.h:
 src/../../../src/runtime/threads/include.h:
 src/../../../src/runtime/prebuild/prebuild.h:
 src/cuda_kernels/../pool/include.h:
+src/cuda_kernels/../pool/cache.h:
 src/cuda_kernels/../pool/pool.h:
 src/cuda_kernels/../common/cu_commons.h:
 src/cuda_kernels/../cuda_threads/include.h:

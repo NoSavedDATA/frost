@@ -16,47 +16,35 @@
 #include "include.h"
 
 
-extern "C" void *zeros_cuda_pool(Scope_Struct *scope_struct, int size){
-    void **ptr = (void**)allocate_pool(scope_struct, 8, data_name_to_type()["float_pp"]);
+extern "C" float *zeros_cuda_pool(Scope_Struct *scope_struct, int size){
     float *tensor_ptr = tarena.Allocate<float>(size);
 
     cudaCheck(cudaMemsetAsync(tensor_ptr, 0, size*4, ThreadsStream[scope_struct->thread_id]));
 
-    *ptr = tensor_ptr;
-    return (void*)ptr;
+    return tensor_ptr;
 }
 
 
-extern "C" void *cupool(Scope_Struct *scope_struct, int size){
-    void **ptr = (void**)allocate_pool(scope_struct, 8, data_name_to_type()["float_pp"]);
-    float *tensor_ptr = tarena.Allocate<float>(size);
-    *ptr = tensor_ptr;
-    return (void*)ptr;
+extern "C" float *cupool(Scope_Struct *scope_struct, int size){
+    return tarena.Allocate<float>(size);
 }
 
 
 
 
-extern "C" void *randu_cpu(Scope_Struct *scope_struct, int size){
-    void **ptr = (void**)allocate<char>(scope_struct, 8, "float_pp");
-    float *tensor_cpu = make_random_float_uniform(size);
-    *ptr = tensor_cpu;
-    return (void*)ptr;
+extern "C" float *randu_cpu(Scope_Struct *scope_struct, int size){
+    return make_random_float_uniform(size);
 }
-extern "C" void *xavu_cuda(Scope_Struct *scope_struct, int size, int m, int n){
-    void **ptr = (void**)allocate<char>(scope_struct, 8, "float_pp");
+extern "C" float *xavu_cuda(Scope_Struct *scope_struct, int size, int m, int n){
     float *tensor_cpu = make_xavier_uniform_float(size, m, n);
-
     float *tensor_ptr;
     cudaMalloc(&tensor_ptr, size*4);
     // float *tensor_ptr = tarena.Allocate<float>(size);
     cudaCheck(cudaMemcpyAsync(tensor_ptr, tensor_cpu, size*4, cudaMemcpyHostToDevice, ThreadsStream[scope_struct->thread_id]));
     free(tensor_cpu);
-    *ptr = tensor_ptr;
-    return (void*)ptr;
+    return tensor_ptr;
 }
-extern "C" void *xavu_relu_cuda(Scope_Struct *scope_struct, int size, int m, int n){
-    void **ptr = (void**)allocate<char>(scope_struct, 8, "float_pp");
+extern "C" float *xavu_relu_cuda(Scope_Struct *scope_struct, int size, int m, int n){
     float *tensor_cpu = make_xavier_uniform_float_relu(size, m, n);
 
     float *tensor_ptr;
@@ -64,11 +52,9 @@ extern "C" void *xavu_relu_cuda(Scope_Struct *scope_struct, int size, int m, int
     // float *tensor_ptr = tarena.Allocate<float>(size);
     cudaCheck(cudaMemcpyAsync(tensor_ptr, tensor_cpu, size*4, cudaMemcpyHostToDevice, ThreadsStream[scope_struct->thread_id]));
     free(tensor_cpu);
-    *ptr = tensor_ptr;
-    return (void*)ptr;
+    return tensor_ptr;
 }
-extern "C" void *kaiming_cuda(Scope_Struct *scope_struct, int size, int m, int n, float scale){
-    void **ptr = (void**)allocate<char>(scope_struct, 8, "float_pp");
+extern "C" float *kaiming_cuda(Scope_Struct *scope_struct, int size, int m, int n, float scale){
     float *tensor_cpu = make_kaiming_uniform_float(size, m, n, scale);
 
     float *tensor_ptr;
@@ -76,11 +62,9 @@ extern "C" void *kaiming_cuda(Scope_Struct *scope_struct, int size, int m, int n
     // float *tensor_ptr = tarena.Allocate<float>(size);
     cudaCheck(cudaMemcpyAsync(tensor_ptr, tensor_cpu, size*4, cudaMemcpyHostToDevice, ThreadsStream[scope_struct->thread_id]));
     free(tensor_cpu);
-    *ptr = tensor_ptr;
-    return (void*)ptr;
+    return tensor_ptr;
 }
-extern "C" void *conv_w_cuda(Scope_Struct *scope_struct, int size, int m, int n, float scale){
-    void **ptr = (void**)allocate<char>(scope_struct, 8, "float_pp");
+extern "C" float *conv_w_cuda(Scope_Struct *scope_struct, int size, int m, int n, float scale){
     float *tensor_cpu = make_conv_kaiming_float(size, m, n, scale);
 
     float *tensor_ptr;
@@ -88,32 +72,29 @@ extern "C" void *conv_w_cuda(Scope_Struct *scope_struct, int size, int m, int n,
     // float *tensor_ptr = tarena.Allocate<float>(size);
     cudaCheck(cudaMemcpyAsync(tensor_ptr, tensor_cpu, size*4, cudaMemcpyHostToDevice, ThreadsStream[scope_struct->thread_id]));
     free(tensor_cpu);
-    *ptr = tensor_ptr;
-    return (void*)ptr;
+    return tensor_ptr;
 }
-extern "C" void *randu_cuda(Scope_Struct *scope_struct, int size){
-    void **ptr = (void**)allocate<char>(scope_struct, 8, "float_pp");
+extern "C" float *randu_cuda(Scope_Struct *scope_struct, int size){
     float *tensor_cpu = make_random_float_uniform(size);
 
     float *tensor_ptr;
     cudaMalloc(&tensor_ptr, size*4);
-    // float *tensor_ptr = tarena.Allocate<float>(size);
     cudaCheck(cudaMemcpyAsync(tensor_ptr, tensor_cpu, size*4, cudaMemcpyHostToDevice, ThreadsStream[scope_struct->thread_id]));
     free(tensor_cpu);
-    *ptr = tensor_ptr;
-    return (void*)ptr;
+    return tensor_ptr;
 }
-extern "C" void *zeros_cuda(Scope_Struct *scope_struct, int size){
-    void **ptr = (void**)allocate_pool(scope_struct, 8, data_name_to_type()["float_pp"]);
+extern "C" float *zeros_cuda(Scope_Struct *scope_struct, int size){
     float *tensor_ptr;
     cudaMalloc(&tensor_ptr, size*4);
-
     cudaCheck(cudaMemsetAsync(tensor_ptr, 0, size*4, ThreadsStream[scope_struct->thread_id]));
-    *ptr = tensor_ptr;
-    return (void*)ptr;
+    return tensor_ptr;
 }
-extern "C" void *ones_cuda(Scope_Struct *scope_struct, int size){
-    void **ptr = (void**)allocate<char>(scope_struct, 8, "float_pp");
+extern "C" float *zeros_cucache(Scope_Struct *scope_struct, int size){
+    float *tensor_ptr = __tcache__.Allocate<float>(size);
+    cudaCheck(cudaMemsetAsync(tensor_ptr, 0, size*4, ThreadsStream[scope_struct->thread_id]));
+    return tensor_ptr;
+}
+extern "C" float *ones_cuda(Scope_Struct *scope_struct, int size){
 
     float *tensor_ptr;
     cudaMalloc(&tensor_ptr, size*4);
@@ -123,13 +104,11 @@ extern "C" void *ones_cuda(Scope_Struct *scope_struct, int size){
     free(tensor_cpu);
 
     // cudaCheck(cudaMemsetAsync(tensor_ptr, 0, size*4, ThreadsStream[scope_struct->thread_id]));
-    *ptr = tensor_ptr;
-    return (void*)ptr;
+    return tensor_ptr;
 }
 
 
 extern "C" void *randu_bf16_cuda(Scope_Struct *scope_struct, int size){
-    void **ptr = (void**)allocate<char>(scope_struct, 8, "bf16_pp");
     uint16_t *tensor_cpu = make_random_bf16_uniform(size);
 
     uint16_t *tensor_ptr;
@@ -137,8 +116,7 @@ extern "C" void *randu_bf16_cuda(Scope_Struct *scope_struct, int size){
     // float *tensor_ptr = tarena.Allocate<float>(size);
     cudaCheck(cudaMemcpyAsync(tensor_ptr, tensor_cpu, size*2, cudaMemcpyHostToDevice, ThreadsStream[scope_struct->thread_id]));
     free(tensor_cpu);
-    *ptr = tensor_ptr;
-    return (void*)ptr;
+    return tensor_ptr;
 }
 extern "C" void *zeros_bf16_cuda(Scope_Struct *scope_struct, int size){
     void **ptr = (void**)allocate_pool(scope_struct, 8, data_name_to_type()["bf16_pp"]);

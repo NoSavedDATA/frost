@@ -21,6 +21,8 @@ extern "C" img_load_ret load_image(Scope_Struct *scope_struct, DT_str img_name, 
     if (image_data) {
         DT_array *dims = newT<DT_array>(scope_struct, "array");
         dims->New(scope_struct, 3, 4, scope_struct->thread_id, 2);
+        // DT_array *dims = (DT_array*)malloc(sizeof(DT_array));
+        // dims->NewOwned(scope_struct, 3, 4, scope_struct->thread_id, 2);
         __atomic_store_n(&dims->virtual_size, 3, __ATOMIC_RELEASE);
         int *data = (int*)dims->data;
         data[0] = channels; 

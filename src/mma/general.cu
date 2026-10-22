@@ -10,7 +10,7 @@ using namespace nvcuda;
 
 
 
-extern "C" float matmul_backward(Scope_Struct *scope_struct, void *inp, void *weight, void *dinp, void *dw, void *dout, int B, int C, int OC) {
+extern "C" float matmul_backward(Scope_Struct *scope_struct, float *inp, float *weight, float *dinp, float *dw, float *dout, int B, int C, int OC) {
 
   float one = 1.0f, zero = 0.0f;
   int tid = scope_struct->thread_id;
@@ -22,14 +22,14 @@ extern "C" float matmul_backward(Scope_Struct *scope_struct, void *inp, void *we
   // &one - &one: +=
   // backwad to dx
   cublasCheck(cublasGemmEx(cublas_handle, CUBLAS_OP_N, CUBLAS_OP_N, C, B, OC, &one,
-            *(float**)weight, CUBLAS_LOWP, C, *(float**)dout, CUBLAS_LOWP, OC, &one,
-            *(float**)dinp, CUBLAS_LOWP, C, cublas_compute, CUBLAS_GEMM_DEFAULT_TENSOR_OP));
+            weight, CUBLAS_LOWP, C, dout, CUBLAS_LOWP, OC, &one,
+            dinp, CUBLAS_LOWP, C, cublas_compute, CUBLAS_GEMM_DEFAULT_TENSOR_OP));
 
 
   // backward to weight, uses += in the backward pass (accumulate the gradient) by setting alpha=one
   cublasCheck(cublasGemmEx(cublas_handle, CUBLAS_OP_N, CUBLAS_OP_T, C, OC, B, &one,
-            *(float**)inp, CUBLAS_LOWP, C, *(float**)dout, CUBLAS_LOWP, OC, &one,
-            *(float**)dw, CUBLAS_LOWP, C, cublas_compute, CUBLAS_GEMM_DEFAULT_TENSOR_OP));
+            inp, CUBLAS_LOWP, C, dout, CUBLAS_LOWP, OC, &one,
+            dw, CUBLAS_LOWP, C, cublas_compute, CUBLAS_GEMM_DEFAULT_TENSOR_OP));
 
 
 
