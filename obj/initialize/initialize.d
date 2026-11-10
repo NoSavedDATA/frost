@@ -158,6 +158,71 @@ obj/initialize/initialize.o: src/initialize/initialize.cu \
   /usr/lib/llvm-21/include/llvm/Support/Alignment.h \
   /usr/lib/llvm-21/include/llvm/Support/MathExtras.h \
   /usr/lib/llvm-21/include/llvm/IR/Value.def \
+  /usr/lib/llvm-21/include/llvm/IR/Instructions.h \
+  /usr/lib/llvm-21/include/llvm/ADT/ArrayRef.h \
+  /usr/lib/llvm-21/include/llvm/ADT/SmallVector.h \
+  /usr/lib/llvm-21/include/llvm/ADT/Bitfields.h \
+  /usr/lib/llvm-21/include/llvm/ADT/MapVector.h \
+  /usr/lib/llvm-21/include/llvm/ADT/DenseMap.h \
+  /usr/lib/llvm-21/include/llvm/ADT/EpochTracker.h \
+  /usr/lib/llvm-21/include/llvm/Support/AlignOf.h \
+  /usr/lib/llvm-21/include/llvm/Support/MemAlloc.h \
+  /usr/lib/llvm-21/include/llvm/Support/ReverseIteration.h \
+  /usr/lib/llvm-21/include/llvm/Support/PointerLikeTypeTraits.h \
+  /usr/lib/llvm-21/include/llvm/ADT/Twine.h \
+  /usr/lib/llvm-21/include/llvm/IR/CFG.h \
+  /usr/lib/llvm-21/include/llvm/ADT/GraphTraits.h \
+  /usr/lib/llvm-21/include/llvm/IR/BasicBlock.h \
+  /usr/lib/llvm-21/include/llvm/ADT/ilist.h \
+  /usr/lib/llvm-21/include/llvm/ADT/simple_ilist.h \
+  /usr/lib/llvm-21/include/llvm/ADT/ilist_base.h \
+  /usr/lib/llvm-21/include/llvm/ADT/ilist_node_base.h \
+  /usr/lib/llvm-21/include/llvm/ADT/PointerIntPair.h \
+  /usr/lib/llvm-21/include/llvm/ADT/ilist_iterator.h \
+  /usr/lib/llvm-21/include/llvm/ADT/ilist_node.h \
+  /usr/lib/llvm-21/include/llvm/ADT/ilist_node_options.h \
+  /usr/lib/llvm-21/include/llvm/IR/DebugProgramInstruction.h \
+  /usr/lib/llvm-21/include/llvm/IR/DbgVariableFragmentInfo.h \
+  /usr/lib/llvm-21/include/llvm/IR/DebugLoc.h \
+  /usr/lib/llvm-21/include/llvm/IR/TrackingMDRef.h \
+  /usr/lib/llvm-21/include/llvm/IR/Metadata.h \
+  /usr/lib/llvm-21/include/llvm/ADT/PointerUnion.h \
+  /usr/lib/llvm-21/include/llvm/IR/Constant.h \
+  /usr/lib/llvm-21/include/llvm/IR/User.h \
+  /usr/lib/llvm-21/include/llvm/IR/LLVMContext.h \
+  /usr/lib/llvm-21/include/llvm/IR/DiagnosticHandler.h \
+  /usr/lib/llvm-21/include/llvm/IR/FixedMetadataKinds.def \
+  /usr/lib/llvm-21/include/llvm/IR/Metadata.def \
+  /usr/lib/llvm-21/include/llvm/IR/Instruction.h \
+  /usr/lib/llvm-21/include/llvm/IR/SymbolTableListTraits.h \
+  /usr/lib/llvm-21/include/llvm/Support/AtomicOrdering.h \
+  /usr/lib/llvm-21/include/llvm/IR/Instruction.def \
+  /usr/lib/llvm-21/include/llvm/IR/Function.h \
+  /usr/lib/llvm-21/include/llvm/ADT/DenseSet.h \
+  /usr/lib/llvm-21/include/llvm/IR/Argument.h \
+  /usr/lib/llvm-21/include/llvm/IR/Attributes.h \
+  /usr/lib/llvm-21/include/llvm/ADT/BitmaskEnum.h \
+  /usr/lib/llvm-21/include/llvm/Support/CodeGen.h \
+  /usr/lib/llvm-21/include/llvm/Support/ModRef.h \
+  /usr/lib/llvm-21/include/llvm/ADT/Sequence.h \
+  /usr/lib/llvm-21/include/llvm/Support/raw_ostream.h \
+  /usr/lib/llvm-21/include/llvm/IR/Attributes.inc \
+  /usr/lib/llvm-21/include/llvm/IR/CallingConv.h \
+  /usr/lib/llvm-21/include/llvm/IR/DerivedTypes.h \
+  /usr/lib/llvm-21/include/llvm/IR/Type.h \
+  /usr/lib/llvm-21/include/llvm/Support/TypeSize.h \
+  /usr/lib/llvm-21/include/llvm/IR/GlobalObject.h \
+  /usr/lib/llvm-21/include/llvm/IR/GlobalValue.h \
+  /usr/lib/llvm-21/include/llvm/IR/OperandTraits.h \
+  /usr/lib/llvm-21/include/llvm/IR/CmpPredicate.h \
+  /usr/lib/llvm-21/include/llvm/IR/InstrTypes.h \
+  /usr/lib/llvm-21/include/llvm/ADT/StringMap.h \
+  /usr/lib/llvm-21/include/llvm/ADT/StringMapEntry.h \
+  /usr/lib/llvm-21/include/llvm/Support/AllocatorBase.h \
+  /usr/lib/llvm-21/include/llvm/IR/FMF.h \
+  /usr/lib/llvm-21/include/llvm/IR/GEPNoWrapFlags.h \
+  /usr/lib/llvm-21/include/llvm/IR/Intrinsics.h \
+  /usr/lib/llvm-21/include/llvm/IR/IntrinsicEnums.inc \
   src/../../../src/libs_llvm/../compiler_frontend/../runtime/data_types/data_tree.h \
   src/../../../src/libs_llvm/../compiler_frontend/../runtime/compiler_frontend/parser_struct.h \
   src/../../../src/libs_llvm/../compiler_frontend/../KaleidoscopeJIT.h \
@@ -165,32 +230,15 @@ obj/initialize/initialize.o: src/initialize/initialize.cu \
   /usr/lib/llvm-21/include/llvm/ADT/APInt.h \
   /usr/lib/llvm-21/include/llvm/Support/float128.h \
   /usr/lib/llvm-21/include/llvm/ExecutionEngine/JITSymbol.h \
-  /usr/lib/llvm-21/include/llvm/ADT/BitmaskEnum.h \
   /usr/lib/llvm-21/include/llvm/ADT/FunctionExtras.h \
-  /usr/lib/llvm-21/include/llvm/ADT/PointerIntPair.h \
-  /usr/lib/llvm-21/include/llvm/Support/PointerLikeTypeTraits.h \
-  /usr/lib/llvm-21/include/llvm/ADT/PointerUnion.h \
-  /usr/lib/llvm-21/include/llvm/Support/MemAlloc.h \
   /usr/lib/llvm-21/include/llvm/Support/Error.h \
   /usr/lib/llvm-21/include/llvm-c/Error.h \
   /usr/lib/llvm-21/include/llvm-c/Visibility.h \
-  /usr/lib/llvm-21/include/llvm/ADT/Twine.h \
-  /usr/lib/llvm-21/include/llvm/ADT/SmallVector.h \
   /usr/lib/llvm-21/include/llvm/Support/Debug.h \
   /usr/lib/llvm-21/include/llvm/Support/ErrorOr.h \
   /usr/lib/llvm-21/include/llvm/Support/Format.h \
-  /usr/lib/llvm-21/include/llvm/ADT/ArrayRef.h \
-  /usr/lib/llvm-21/include/llvm/Support/raw_ostream.h \
   /usr/lib/llvm-21/include/llvm/ExecutionEngine/Orc/IndirectionUtils.h \
-  /usr/lib/llvm-21/include/llvm/ADT/StringMap.h \
-  /usr/lib/llvm-21/include/llvm/ADT/StringMapEntry.h \
-  /usr/lib/llvm-21/include/llvm/Support/AllocatorBase.h \
   /usr/lib/llvm-21/include/llvm/ExecutionEngine/Orc/Core.h \
-  /usr/lib/llvm-21/include/llvm/ADT/DenseSet.h \
-  /usr/lib/llvm-21/include/llvm/ADT/DenseMap.h \
-  /usr/lib/llvm-21/include/llvm/ADT/EpochTracker.h \
-  /usr/lib/llvm-21/include/llvm/Support/AlignOf.h \
-  /usr/lib/llvm-21/include/llvm/Support/ReverseIteration.h \
   /usr/lib/llvm-21/include/llvm/ADT/IntrusiveRefCntPtr.h \
   /usr/lib/llvm-21/include/llvm/ExecutionEngine/JITLink/JITLinkDylib.h \
   /usr/lib/llvm-21/include/llvm/ExecutionEngine/Orc/CoreContainers.h \
@@ -216,13 +264,6 @@ obj/initialize/initialize.o: src/initialize/initialize.cu \
   /usr/lib/llvm-21/include/llvm/Support/MSVCErrorWorkarounds.h \
   /usr/lib/llvm-21/include/llvm/Support/RecyclingAllocator.h \
   /usr/lib/llvm-21/include/llvm/Support/Recycler.h \
-  /usr/lib/llvm-21/include/llvm/ADT/ilist.h \
-  /usr/lib/llvm-21/include/llvm/ADT/simple_ilist.h \
-  /usr/lib/llvm-21/include/llvm/ADT/ilist_base.h \
-  /usr/lib/llvm-21/include/llvm/ADT/ilist_node_base.h \
-  /usr/lib/llvm-21/include/llvm/ADT/ilist_iterator.h \
-  /usr/lib/llvm-21/include/llvm/ADT/ilist_node.h \
-  /usr/lib/llvm-21/include/llvm/ADT/ilist_node_options.h \
   /usr/lib/llvm-21/include/llvm/TargetParser/Triple.h \
   /usr/lib/llvm-21/include/llvm/Support/VersionTuple.h \
   /usr/lib/llvm-21/include/llvm/ExecutionEngine/Orc/DylibManager.h \
@@ -245,14 +286,6 @@ obj/initialize/initialize.o: src/initialize/initialize.cu \
   /usr/lib/llvm-21/include/llvm/ADT/SmallPtrSet.h \
   /usr/lib/llvm-21/include/llvm/IR/ValueHandle.h \
   /usr/lib/llvm-21/include/llvm/IR/ValueMap.h \
-  /usr/lib/llvm-21/include/llvm/IR/TrackingMDRef.h \
-  /usr/lib/llvm-21/include/llvm/IR/Metadata.h \
-  /usr/lib/llvm-21/include/llvm/IR/Constant.h \
-  /usr/lib/llvm-21/include/llvm/IR/User.h \
-  /usr/lib/llvm-21/include/llvm/IR/LLVMContext.h \
-  /usr/lib/llvm-21/include/llvm/IR/DiagnosticHandler.h \
-  /usr/lib/llvm-21/include/llvm/IR/FixedMetadataKinds.def \
-  /usr/lib/llvm-21/include/llvm/IR/Metadata.def \
   /usr/lib/llvm-21/include/llvm/Support/Mutex.h \
   /usr/lib/llvm-21/include/llvm/Support/Threading.h \
   /usr/lib/llvm-21/include/llvm/ADT/BitVector.h \
@@ -260,32 +293,9 @@ obj/initialize/initialize.o: src/initialize/initialize.cu \
   /usr/lib/llvm-21/include/llvm/ExecutionEngine/Orc/Mangling.h \
   /usr/lib/llvm-21/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h \
   /usr/lib/llvm-21/include/llvm/IR/Module.h \
-  /usr/lib/llvm-21/include/llvm/IR/Attributes.h \
-  /usr/lib/llvm-21/include/llvm/Support/CodeGen.h \
-  /usr/lib/llvm-21/include/llvm/Support/ModRef.h \
-  /usr/lib/llvm-21/include/llvm/ADT/Sequence.h \
-  /usr/lib/llvm-21/include/llvm/IR/Attributes.inc \
   /usr/lib/llvm-21/include/llvm/IR/Comdat.h \
   /usr/lib/llvm-21/include/llvm/IR/DataLayout.h \
-  /usr/lib/llvm-21/include/llvm/IR/DerivedTypes.h \
-  /usr/lib/llvm-21/include/llvm/IR/Type.h \
-  /usr/lib/llvm-21/include/llvm/Support/TypeSize.h \
   /usr/lib/llvm-21/include/llvm/Support/TrailingObjects.h \
-  /usr/lib/llvm-21/include/llvm/IR/Function.h \
-  /usr/lib/llvm-21/include/llvm/IR/Argument.h \
-  /usr/lib/llvm-21/include/llvm/IR/BasicBlock.h \
-  /usr/lib/llvm-21/include/llvm/IR/DebugProgramInstruction.h \
-  /usr/lib/llvm-21/include/llvm/IR/DbgVariableFragmentInfo.h \
-  /usr/lib/llvm-21/include/llvm/IR/DebugLoc.h \
-  /usr/lib/llvm-21/include/llvm/IR/Instruction.h \
-  /usr/lib/llvm-21/include/llvm/ADT/Bitfields.h \
-  /usr/lib/llvm-21/include/llvm/IR/SymbolTableListTraits.h \
-  /usr/lib/llvm-21/include/llvm/Support/AtomicOrdering.h \
-  /usr/lib/llvm-21/include/llvm/IR/Instruction.def \
-  /usr/lib/llvm-21/include/llvm/IR/CallingConv.h \
-  /usr/lib/llvm-21/include/llvm/IR/GlobalObject.h \
-  /usr/lib/llvm-21/include/llvm/IR/GlobalValue.h \
-  /usr/lib/llvm-21/include/llvm/IR/OperandTraits.h \
   /usr/lib/llvm-21/include/llvm/IR/GlobalAlias.h \
   /usr/lib/llvm-21/include/llvm/IR/GlobalIFunc.h \
   /usr/lib/llvm-21/include/llvm/IR/GlobalVariable.h \
@@ -312,11 +322,6 @@ obj/initialize/initialize.o: src/initialize/initialize.cu \
   /usr/lib/llvm-21/include/llvm/ADT/APFloat.h \
   /usr/lib/llvm-21/include/llvm/ADT/FloatingPointMode.h \
   /usr/lib/llvm-21/include/llvm/IR/ConstantRange.h \
-  /usr/lib/llvm-21/include/llvm/IR/InstrTypes.h \
-  /usr/lib/llvm-21/include/llvm/IR/FMF.h \
-  /usr/lib/llvm-21/include/llvm/IR/GEPNoWrapFlags.h \
-  /usr/lib/llvm-21/include/llvm/IR/Intrinsics.h \
-  /usr/lib/llvm-21/include/llvm/IR/IntrinsicEnums.inc \
   /usr/lib/llvm-21/include/llvm/IR/Mangler.h \
   /usr/lib/llvm-21/include/llvm/ExecutionEngine/Orc/CompileUtils.h \
   /usr/lib/llvm-21/include/llvm/ExecutionEngine/Orc/JITTargetMachineBuilder.h \
@@ -381,11 +386,8 @@ obj/initialize/initialize.o: src/initialize/initialize.cu \
   /usr/lib/llvm-21/include/llvm/Transforms/Scalar.h \
   /usr/lib/llvm-21/include/llvm/Transforms/Utils/SimplifyCFGOptions.h \
   /usr/lib/llvm-21/include/llvm/Transforms/Scalar/GVN.h \
-  /usr/lib/llvm-21/include/llvm/ADT/MapVector.h \
   /usr/lib/llvm-21/include/llvm/IR/Dominators.h \
   /usr/lib/llvm-21/include/llvm/ADT/DepthFirstIterator.h \
-  /usr/lib/llvm-21/include/llvm/ADT/GraphTraits.h \
-  /usr/lib/llvm-21/include/llvm/IR/CFG.h \
   /usr/lib/llvm-21/include/llvm/Support/CFGDiff.h \
   /usr/lib/llvm-21/include/llvm/Support/CFGUpdate.h \
   /usr/lib/llvm-21/include/llvm/Support/GenericDomTree.h \
@@ -405,8 +407,6 @@ obj/initialize/initialize.o: src/initialize/initialize.cu \
   /usr/lib/llvm-21/include/llvm/IR/IRBuilderFolder.h \
   /usr/lib/llvm-21/include/llvm/IR/Operator.h \
   /usr/lib/llvm-21/include/llvm/IR/FPEnv.h \
-  /usr/lib/llvm-21/include/llvm/IR/Instructions.h \
-  /usr/lib/llvm-21/include/llvm/IR/CmpPredicate.h \
   /usr/lib/llvm-21/include/llvm/IR/Verifier.h \
   src/../../../src/libs_llvm/../compiler_frontend/parser.h \
   src/../../../src/libs_llvm/../compiler_frontend/tokenizer.h \
@@ -586,6 +586,71 @@ src/../../../src/libs_llvm/../compiler_frontend/expressions.h:
 /usr/lib/llvm-21/include/llvm/Support/Alignment.h:
 /usr/lib/llvm-21/include/llvm/Support/MathExtras.h:
 /usr/lib/llvm-21/include/llvm/IR/Value.def:
+/usr/lib/llvm-21/include/llvm/IR/Instructions.h:
+/usr/lib/llvm-21/include/llvm/ADT/ArrayRef.h:
+/usr/lib/llvm-21/include/llvm/ADT/SmallVector.h:
+/usr/lib/llvm-21/include/llvm/ADT/Bitfields.h:
+/usr/lib/llvm-21/include/llvm/ADT/MapVector.h:
+/usr/lib/llvm-21/include/llvm/ADT/DenseMap.h:
+/usr/lib/llvm-21/include/llvm/ADT/EpochTracker.h:
+/usr/lib/llvm-21/include/llvm/Support/AlignOf.h:
+/usr/lib/llvm-21/include/llvm/Support/MemAlloc.h:
+/usr/lib/llvm-21/include/llvm/Support/ReverseIteration.h:
+/usr/lib/llvm-21/include/llvm/Support/PointerLikeTypeTraits.h:
+/usr/lib/llvm-21/include/llvm/ADT/Twine.h:
+/usr/lib/llvm-21/include/llvm/IR/CFG.h:
+/usr/lib/llvm-21/include/llvm/ADT/GraphTraits.h:
+/usr/lib/llvm-21/include/llvm/IR/BasicBlock.h:
+/usr/lib/llvm-21/include/llvm/ADT/ilist.h:
+/usr/lib/llvm-21/include/llvm/ADT/simple_ilist.h:
+/usr/lib/llvm-21/include/llvm/ADT/ilist_base.h:
+/usr/lib/llvm-21/include/llvm/ADT/ilist_node_base.h:
+/usr/lib/llvm-21/include/llvm/ADT/PointerIntPair.h:
+/usr/lib/llvm-21/include/llvm/ADT/ilist_iterator.h:
+/usr/lib/llvm-21/include/llvm/ADT/ilist_node.h:
+/usr/lib/llvm-21/include/llvm/ADT/ilist_node_options.h:
+/usr/lib/llvm-21/include/llvm/IR/DebugProgramInstruction.h:
+/usr/lib/llvm-21/include/llvm/IR/DbgVariableFragmentInfo.h:
+/usr/lib/llvm-21/include/llvm/IR/DebugLoc.h:
+/usr/lib/llvm-21/include/llvm/IR/TrackingMDRef.h:
+/usr/lib/llvm-21/include/llvm/IR/Metadata.h:
+/usr/lib/llvm-21/include/llvm/ADT/PointerUnion.h:
+/usr/lib/llvm-21/include/llvm/IR/Constant.h:
+/usr/lib/llvm-21/include/llvm/IR/User.h:
+/usr/lib/llvm-21/include/llvm/IR/LLVMContext.h:
+/usr/lib/llvm-21/include/llvm/IR/DiagnosticHandler.h:
+/usr/lib/llvm-21/include/llvm/IR/FixedMetadataKinds.def:
+/usr/lib/llvm-21/include/llvm/IR/Metadata.def:
+/usr/lib/llvm-21/include/llvm/IR/Instruction.h:
+/usr/lib/llvm-21/include/llvm/IR/SymbolTableListTraits.h:
+/usr/lib/llvm-21/include/llvm/Support/AtomicOrdering.h:
+/usr/lib/llvm-21/include/llvm/IR/Instruction.def:
+/usr/lib/llvm-21/include/llvm/IR/Function.h:
+/usr/lib/llvm-21/include/llvm/ADT/DenseSet.h:
+/usr/lib/llvm-21/include/llvm/IR/Argument.h:
+/usr/lib/llvm-21/include/llvm/IR/Attributes.h:
+/usr/lib/llvm-21/include/llvm/ADT/BitmaskEnum.h:
+/usr/lib/llvm-21/include/llvm/Support/CodeGen.h:
+/usr/lib/llvm-21/include/llvm/Support/ModRef.h:
+/usr/lib/llvm-21/include/llvm/ADT/Sequence.h:
+/usr/lib/llvm-21/include/llvm/Support/raw_ostream.h:
+/usr/lib/llvm-21/include/llvm/IR/Attributes.inc:
+/usr/lib/llvm-21/include/llvm/IR/CallingConv.h:
+/usr/lib/llvm-21/include/llvm/IR/DerivedTypes.h:
+/usr/lib/llvm-21/include/llvm/IR/Type.h:
+/usr/lib/llvm-21/include/llvm/Support/TypeSize.h:
+/usr/lib/llvm-21/include/llvm/IR/GlobalObject.h:
+/usr/lib/llvm-21/include/llvm/IR/GlobalValue.h:
+/usr/lib/llvm-21/include/llvm/IR/OperandTraits.h:
+/usr/lib/llvm-21/include/llvm/IR/CmpPredicate.h:
+/usr/lib/llvm-21/include/llvm/IR/InstrTypes.h:
+/usr/lib/llvm-21/include/llvm/ADT/StringMap.h:
+/usr/lib/llvm-21/include/llvm/ADT/StringMapEntry.h:
+/usr/lib/llvm-21/include/llvm/Support/AllocatorBase.h:
+/usr/lib/llvm-21/include/llvm/IR/FMF.h:
+/usr/lib/llvm-21/include/llvm/IR/GEPNoWrapFlags.h:
+/usr/lib/llvm-21/include/llvm/IR/Intrinsics.h:
+/usr/lib/llvm-21/include/llvm/IR/IntrinsicEnums.inc:
 src/../../../src/libs_llvm/../compiler_frontend/../runtime/data_types/data_tree.h:
 src/../../../src/libs_llvm/../compiler_frontend/../runtime/compiler_frontend/parser_struct.h:
 src/../../../src/libs_llvm/../compiler_frontend/../KaleidoscopeJIT.h:
@@ -593,32 +658,15 @@ src/../../../src/libs_llvm/../compiler_frontend/../KaleidoscopeJIT.h:
 /usr/lib/llvm-21/include/llvm/ADT/APInt.h:
 /usr/lib/llvm-21/include/llvm/Support/float128.h:
 /usr/lib/llvm-21/include/llvm/ExecutionEngine/JITSymbol.h:
-/usr/lib/llvm-21/include/llvm/ADT/BitmaskEnum.h:
 /usr/lib/llvm-21/include/llvm/ADT/FunctionExtras.h:
-/usr/lib/llvm-21/include/llvm/ADT/PointerIntPair.h:
-/usr/lib/llvm-21/include/llvm/Support/PointerLikeTypeTraits.h:
-/usr/lib/llvm-21/include/llvm/ADT/PointerUnion.h:
-/usr/lib/llvm-21/include/llvm/Support/MemAlloc.h:
 /usr/lib/llvm-21/include/llvm/Support/Error.h:
 /usr/lib/llvm-21/include/llvm-c/Error.h:
 /usr/lib/llvm-21/include/llvm-c/Visibility.h:
-/usr/lib/llvm-21/include/llvm/ADT/Twine.h:
-/usr/lib/llvm-21/include/llvm/ADT/SmallVector.h:
 /usr/lib/llvm-21/include/llvm/Support/Debug.h:
 /usr/lib/llvm-21/include/llvm/Support/ErrorOr.h:
 /usr/lib/llvm-21/include/llvm/Support/Format.h:
-/usr/lib/llvm-21/include/llvm/ADT/ArrayRef.h:
-/usr/lib/llvm-21/include/llvm/Support/raw_ostream.h:
 /usr/lib/llvm-21/include/llvm/ExecutionEngine/Orc/IndirectionUtils.h:
-/usr/lib/llvm-21/include/llvm/ADT/StringMap.h:
-/usr/lib/llvm-21/include/llvm/ADT/StringMapEntry.h:
-/usr/lib/llvm-21/include/llvm/Support/AllocatorBase.h:
 /usr/lib/llvm-21/include/llvm/ExecutionEngine/Orc/Core.h:
-/usr/lib/llvm-21/include/llvm/ADT/DenseSet.h:
-/usr/lib/llvm-21/include/llvm/ADT/DenseMap.h:
-/usr/lib/llvm-21/include/llvm/ADT/EpochTracker.h:
-/usr/lib/llvm-21/include/llvm/Support/AlignOf.h:
-/usr/lib/llvm-21/include/llvm/Support/ReverseIteration.h:
 /usr/lib/llvm-21/include/llvm/ADT/IntrusiveRefCntPtr.h:
 /usr/lib/llvm-21/include/llvm/ExecutionEngine/JITLink/JITLinkDylib.h:
 /usr/lib/llvm-21/include/llvm/ExecutionEngine/Orc/CoreContainers.h:
@@ -644,13 +692,6 @@ src/../../../src/libs_llvm/../compiler_frontend/../KaleidoscopeJIT.h:
 /usr/lib/llvm-21/include/llvm/Support/MSVCErrorWorkarounds.h:
 /usr/lib/llvm-21/include/llvm/Support/RecyclingAllocator.h:
 /usr/lib/llvm-21/include/llvm/Support/Recycler.h:
-/usr/lib/llvm-21/include/llvm/ADT/ilist.h:
-/usr/lib/llvm-21/include/llvm/ADT/simple_ilist.h:
-/usr/lib/llvm-21/include/llvm/ADT/ilist_base.h:
-/usr/lib/llvm-21/include/llvm/ADT/ilist_node_base.h:
-/usr/lib/llvm-21/include/llvm/ADT/ilist_iterator.h:
-/usr/lib/llvm-21/include/llvm/ADT/ilist_node.h:
-/usr/lib/llvm-21/include/llvm/ADT/ilist_node_options.h:
 /usr/lib/llvm-21/include/llvm/TargetParser/Triple.h:
 /usr/lib/llvm-21/include/llvm/Support/VersionTuple.h:
 /usr/lib/llvm-21/include/llvm/ExecutionEngine/Orc/DylibManager.h:
@@ -673,14 +714,6 @@ src/../../../src/libs_llvm/../compiler_frontend/../KaleidoscopeJIT.h:
 /usr/lib/llvm-21/include/llvm/ADT/SmallPtrSet.h:
 /usr/lib/llvm-21/include/llvm/IR/ValueHandle.h:
 /usr/lib/llvm-21/include/llvm/IR/ValueMap.h:
-/usr/lib/llvm-21/include/llvm/IR/TrackingMDRef.h:
-/usr/lib/llvm-21/include/llvm/IR/Metadata.h:
-/usr/lib/llvm-21/include/llvm/IR/Constant.h:
-/usr/lib/llvm-21/include/llvm/IR/User.h:
-/usr/lib/llvm-21/include/llvm/IR/LLVMContext.h:
-/usr/lib/llvm-21/include/llvm/IR/DiagnosticHandler.h:
-/usr/lib/llvm-21/include/llvm/IR/FixedMetadataKinds.def:
-/usr/lib/llvm-21/include/llvm/IR/Metadata.def:
 /usr/lib/llvm-21/include/llvm/Support/Mutex.h:
 /usr/lib/llvm-21/include/llvm/Support/Threading.h:
 /usr/lib/llvm-21/include/llvm/ADT/BitVector.h:
@@ -688,32 +721,9 @@ src/../../../src/libs_llvm/../compiler_frontend/../KaleidoscopeJIT.h:
 /usr/lib/llvm-21/include/llvm/ExecutionEngine/Orc/Mangling.h:
 /usr/lib/llvm-21/include/llvm/ExecutionEngine/Orc/ThreadSafeModule.h:
 /usr/lib/llvm-21/include/llvm/IR/Module.h:
-/usr/lib/llvm-21/include/llvm/IR/Attributes.h:
-/usr/lib/llvm-21/include/llvm/Support/CodeGen.h:
-/usr/lib/llvm-21/include/llvm/Support/ModRef.h:
-/usr/lib/llvm-21/include/llvm/ADT/Sequence.h:
-/usr/lib/llvm-21/include/llvm/IR/Attributes.inc:
 /usr/lib/llvm-21/include/llvm/IR/Comdat.h:
 /usr/lib/llvm-21/include/llvm/IR/DataLayout.h:
-/usr/lib/llvm-21/include/llvm/IR/DerivedTypes.h:
-/usr/lib/llvm-21/include/llvm/IR/Type.h:
-/usr/lib/llvm-21/include/llvm/Support/TypeSize.h:
 /usr/lib/llvm-21/include/llvm/Support/TrailingObjects.h:
-/usr/lib/llvm-21/include/llvm/IR/Function.h:
-/usr/lib/llvm-21/include/llvm/IR/Argument.h:
-/usr/lib/llvm-21/include/llvm/IR/BasicBlock.h:
-/usr/lib/llvm-21/include/llvm/IR/DebugProgramInstruction.h:
-/usr/lib/llvm-21/include/llvm/IR/DbgVariableFragmentInfo.h:
-/usr/lib/llvm-21/include/llvm/IR/DebugLoc.h:
-/usr/lib/llvm-21/include/llvm/IR/Instruction.h:
-/usr/lib/llvm-21/include/llvm/ADT/Bitfields.h:
-/usr/lib/llvm-21/include/llvm/IR/SymbolTableListTraits.h:
-/usr/lib/llvm-21/include/llvm/Support/AtomicOrdering.h:
-/usr/lib/llvm-21/include/llvm/IR/Instruction.def:
-/usr/lib/llvm-21/include/llvm/IR/CallingConv.h:
-/usr/lib/llvm-21/include/llvm/IR/GlobalObject.h:
-/usr/lib/llvm-21/include/llvm/IR/GlobalValue.h:
-/usr/lib/llvm-21/include/llvm/IR/OperandTraits.h:
 /usr/lib/llvm-21/include/llvm/IR/GlobalAlias.h:
 /usr/lib/llvm-21/include/llvm/IR/GlobalIFunc.h:
 /usr/lib/llvm-21/include/llvm/IR/GlobalVariable.h:
@@ -740,11 +750,6 @@ src/../../../src/libs_llvm/../compiler_frontend/../KaleidoscopeJIT.h:
 /usr/lib/llvm-21/include/llvm/ADT/APFloat.h:
 /usr/lib/llvm-21/include/llvm/ADT/FloatingPointMode.h:
 /usr/lib/llvm-21/include/llvm/IR/ConstantRange.h:
-/usr/lib/llvm-21/include/llvm/IR/InstrTypes.h:
-/usr/lib/llvm-21/include/llvm/IR/FMF.h:
-/usr/lib/llvm-21/include/llvm/IR/GEPNoWrapFlags.h:
-/usr/lib/llvm-21/include/llvm/IR/Intrinsics.h:
-/usr/lib/llvm-21/include/llvm/IR/IntrinsicEnums.inc:
 /usr/lib/llvm-21/include/llvm/IR/Mangler.h:
 /usr/lib/llvm-21/include/llvm/ExecutionEngine/Orc/CompileUtils.h:
 /usr/lib/llvm-21/include/llvm/ExecutionEngine/Orc/JITTargetMachineBuilder.h:
@@ -809,11 +814,8 @@ src/../../../src/libs_llvm/../compiler_frontend/../KaleidoscopeJIT.h:
 /usr/lib/llvm-21/include/llvm/Transforms/Scalar.h:
 /usr/lib/llvm-21/include/llvm/Transforms/Utils/SimplifyCFGOptions.h:
 /usr/lib/llvm-21/include/llvm/Transforms/Scalar/GVN.h:
-/usr/lib/llvm-21/include/llvm/ADT/MapVector.h:
 /usr/lib/llvm-21/include/llvm/IR/Dominators.h:
 /usr/lib/llvm-21/include/llvm/ADT/DepthFirstIterator.h:
-/usr/lib/llvm-21/include/llvm/ADT/GraphTraits.h:
-/usr/lib/llvm-21/include/llvm/IR/CFG.h:
 /usr/lib/llvm-21/include/llvm/Support/CFGDiff.h:
 /usr/lib/llvm-21/include/llvm/Support/CFGUpdate.h:
 /usr/lib/llvm-21/include/llvm/Support/GenericDomTree.h:
@@ -833,8 +835,6 @@ src/../../../src/libs_llvm/../compiler_frontend/modules.h:
 /usr/lib/llvm-21/include/llvm/IR/IRBuilderFolder.h:
 /usr/lib/llvm-21/include/llvm/IR/Operator.h:
 /usr/lib/llvm-21/include/llvm/IR/FPEnv.h:
-/usr/lib/llvm-21/include/llvm/IR/Instructions.h:
-/usr/lib/llvm-21/include/llvm/IR/CmpPredicate.h:
 /usr/lib/llvm-21/include/llvm/IR/Verifier.h:
 src/../../../src/libs_llvm/../compiler_frontend/parser.h:
 src/../../../src/libs_llvm/../compiler_frontend/tokenizer.h:

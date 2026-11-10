@@ -175,8 +175,8 @@ class gpu_tensor
 	def void disown()
 		if self.is_view
 			return
-		#print("DISOWN TENSOR")
-		#print_void_ptrC(self)
+		# print("DISOWN TENSOR")
+		# print_void_ptrC(self)
 		self.ptr.cucachefree(self.dims_prod*4)
 
 
