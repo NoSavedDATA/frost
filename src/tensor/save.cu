@@ -18,7 +18,7 @@ extern "C" int float_cpu_save(Scope_Struct *scope_struct, void *tensor, int dims
 
 
 
-extern "C" int bf16_cpu_save(Scope_Struct *scope_struct, void *tensor, int dims_prod, DT_str path) {
+extern "C" int bf16_buffer_save(Scope_Struct *scope_struct, void *tensor, int dims_prod, DT_str path) {
     uint16_t *tensor_cpu = *(uint16_t**)tensor;
 
     FILE *file = fopen(path.str, "wb");

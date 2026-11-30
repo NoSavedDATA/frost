@@ -13,7 +13,7 @@
 
 
 
-extern "C" int float_cpu_print(Scope_Struct *scope_struct, void *tensor, DT_array *vec){
+extern "C" int float_buffer_print(Scope_Struct *scope_struct, void *tensor, DT_array *vec){
   std::cout << "print: " << tensor << "\n";
   int thread_id = scope_struct->thread_id;
 
@@ -120,7 +120,7 @@ extern "C" int float_cpu_print(Scope_Struct *scope_struct, void *tensor, DT_arra
 
 
 
-extern "C" int bf16_cpu_print(Scope_Struct *ctx, void *tensor, DT_array *vec){
+extern "C" int bf16_buffer_print(Scope_Struct *ctx, void *tensor, DT_array *vec){
   int thread_id = ctx->thread_id;
 
   uint16_t *tensor_cpu = *((uint16_t**)tensor);

@@ -60,6 +60,20 @@ extern "C" Value *float_buffer_cpu(Parser_Struct *parser_struct, Function *TheFu
     return ret;
 }
 
+extern "C" Value *bf16_buffer_cpu(Parser_Struct *parser_struct, Function *TheFunction,
+                 std::string Callee, Data_Tree data_type, std::vector<Data_Tree> &args_type,
+                 Value *scope_struct,
+                 std::vector<std::unique_ptr<ExprAST>> &Args, std::vector<Value*> &ArgsV) {
+    Value *size = Builder->CreateMul(ArgsV[1], const_int(2));
+    Value *ret = callret("allocate_pool", {scope_struct, const_int(8), const_int16(data_name_to_type()["bf16_cpu"])});
+    call("cudaMallocHost", {ret, Builder->CreateIntCast(size, int64Ty, true)});
+
+    Value *dest = Builder->CreateLoad(int8PtrTy, ret);
+    call("cudaMemcpy", {dest, ArgsV[0], Builder->CreateIntCast(size, int64Ty, true), const_int(2)});
+    return ret;
+}
+
+
 
 extern "C" Value *host_to_device(Parser_Struct *parser_struct, Function *TheFunction,
                  std::string Callee, Data_Tree data_type, std::vector<Data_Tree> &args_type,
@@ -107,6 +121,7 @@ extern "C" Value *float_buffer_cucachefree(Parser_Struct *parser_struct, Functio
     call("cucachefree", {scope_struct, ArgsV[0], ArgsV[1]});
     return const_int(0);
 }
+
 
 
 

@@ -10,7 +10,7 @@ class gpu_tensor
 	array<int> dims
 	int dims_prod, type
 	float[] ptr, d
-	bf16_pp ptr_bf16, d_bf16
+	bf16[] ptr_bf16, d_bf16
 	bool is_weight, shall_prop, is_view
 
 	ctor(array<int> dims, str init)
@@ -95,7 +95,6 @@ class gpu_tensor
 
 	def void save(str path)
 		if self.type==bf16_t
-			#self.ptr_bf16.save(self.dims_prod, path)
 			self.ptr_bf16.cpu(self.dims_prod).save(self.dims_prod, path)
 		else
 			print("Save float")
