@@ -32,15 +32,22 @@ extern "C" float acc_tensors(Scope_Struct *scope_struct, float *x, float *y, int
     return 0;
 }
 
+extern "C" uint16_t *mma_tensors_bf16(Scope_Struct *scope_struct, uint16_t *x, uint16_t *y, int m, int n, int p) {
+    int tid = scope_struct->thread_id;
+    cudaStream_t stream = ThreadsStream[tid];
+    // uint16_t *z = tarena.Allocate<uint16_t>(m*p);
+    uint16_t *z = __tcache__.Allocate<uint16_t>(m*p);
+    matmul_forward_bf16(z, x, y,
+                  m, n, p, tid);
+    return z;
+}
 extern "C" float *mma_tensors(Scope_Struct *scope_struct, float *x, float *y, int m, int n, int p) {
     int tid = scope_struct->thread_id;
     cudaStream_t stream = ThreadsStream[tid];
-
-    float *z = tarena.Allocate<float>(m*p);
-
+    // float *z = tarena.Allocate<float>(m*p);
+    float *z = __tcache__.Allocate<float>(m*p);
     matmul_forward(z, x, y,
                   m, n, p, tid);
-
     return z;
 }
 
@@ -71,7 +78,7 @@ extern "C" int relu_backward_k(Scope_Struct *scope_struct,
   return 0;
 }
 
-extern "C" void *softmax_k(Scope_Struct *scope_struct, float *x, int M, int N) {
+extern "C" float *softmax_k(Scope_Struct *scope_struct, float *x, int M, int N) {
   int tid = scope_struct->thread_id;
   cudaStream_t stream = ThreadsStream[tid];
   int dims_prod = M*N;
@@ -82,14 +89,116 @@ extern "C" void *softmax_k(Scope_Struct *scope_struct, float *x, int M, int N) {
   int block_size = grid_block_mem_sizes[1];
   int shared_mem_size = 2 * block_size / 32 * sizeof(float);
   float *probs = tarena.Allocate<float>(dims_prod);
+
   
   softmax_forward_kernel4<<<grid_size, block_size, shared_mem_size, stream>>>(x, probs, M, N);
 
-  void **z = allocate<void*>(scope_struct, 1, "float_pp");
-  *z = probs;
-  return (void*)z;
+  return probs;
 }
 
+
+static bool is_ident_char(char c) {
+    return std::isalnum(static_cast<unsigned char>(c)) || c == '_' || c == '$';
+}
+
+static bool header_matches_name(const std::string& header, const std::string& target) {
+    size_t pos = 0;
+    while ((pos = header.find(target, pos)) != std::string::npos) {
+        bool left_ok = (pos == 0) || !is_ident_char(header[pos - 1]);
+        size_t end = pos + target.size();
+        bool right_ok = (end == header.size()) || !is_ident_char(header[end]);
+        if (left_ok && right_ok) {
+            return true;
+        }
+        pos = end;
+    }
+    return false;
+}
+
+std::string extract_ptx_functions(const std::string& ptx, const std::vector<std::string>& targets) {
+    std::istringstream iss(ptx);
+    std::string line;
+    std::string output;
+    std::string current_func;
+
+    enum State { IDLE, IN_HEADER, IN_BODY };
+    State state = IDLE;
+    bool keep = false;
+    int brace_depth = 0;
+
+    while (std::getline(iss, line)) {
+        // Strip single-line comments for brace/keyword scanning
+        std::string code = line.substr(0, line.find("//"));
+
+        // Trim leading whitespace
+        size_t first = code.find_first_not_of(" \t\r");
+        std::string trimmed = (first == std::string::npos) ? "" : code.substr(first);
+
+        if (state == IDLE) {
+            bool is_decl =
+                trimmed.rfind(".entry", 0) == 0 ||
+                trimmed.rfind(".visible .entry", 0) == 0 ||
+                trimmed.rfind(".func", 0) == 0 ||
+                trimmed.rfind(".visible .func", 0) == 0;
+
+            if (is_decl) {
+                current_func = line + "\n";
+                state = IN_HEADER;
+                // Fall through in case '{' or ';' is on the same line
+            } else {
+                continue;
+            }
+        } else if (state == IN_HEADER) {
+            current_func += line + "\n";
+        } else if (state == IN_BODY) {
+            if (keep) {
+                current_func += line + "\n";
+            }
+        }
+
+        if (state == IN_HEADER) {
+            size_t brace_pos = code.find('{');
+            size_t semi_pos = code.find(';');
+
+            // Forward declaration (ends with ';' before any '{')
+            if (semi_pos != std::string::npos && (brace_pos == std::string::npos || semi_pos < brace_pos)) {
+                current_func.clear();
+                state = IDLE;
+                continue;
+            }
+
+            if (brace_pos != std::string::npos) {
+                keep = false;
+                for (const auto& t : targets) {
+                    if (!t.empty() && header_matches_name(current_func, t)) {
+                        keep = true;
+                        break;
+                    }
+                }
+                brace_depth = 0;
+                state = IN_BODY;
+            }
+        }
+
+        if (state == IN_BODY) {
+            for (char c : code) {
+                if (c == '{') brace_depth++;
+                else if (c == '}') brace_depth--;
+            }
+
+            if (brace_depth <= 0) {
+                if (keep) {
+                    output += current_func + "\n";
+                }
+                current_func.clear();
+                keep = false;
+                state = IDLE;
+            }
+        }
+    }
+
+    return output.empty() ? "// No matching PTX functions found\n" : output;
+}
 
 
 static std::unordered_map<std::string, CUfunction> kernel_cache;
@@ -175,4 +284,7 @@ extern "C" void neve_gpu_launch(char *fn, char *ptx,
 extern "C" int smem_size_fn(Scope_Struct *ctx) {
   return deviceProp.sharedMemPerBlock;
   // return deviceProp.sharedMemPerBlockOptin;
+}
+extern "C" int sm_count_fn(Scope_Struct *ctx) {
+  return deviceProp.multiProcessorCount;
 }

@@ -6,6 +6,9 @@ proto int sys cudaMemcpyAsync(any,any,i64,int,any)
 proto float_pp cumalloc(i64)
 proto float_cpu cumalloc_host(i64)
 
+proto float matmul_backward_dx_bf16(bf16[], bf16[], bf16[], float[], bf16[], int, int, int)
+proto float matmul_backward_dw_mixed(bf16[], bf16[], bf16[], float[], bf16[], int, int, int)
+
 
 proto int c_cudaMemcpy(any,any,i64,int)
 
@@ -17,9 +20,15 @@ proto float_cpu device_to_host(float_pp,i64)
 proto float_cpu float_pp_cpu(float_pp,i64)
 proto float[] float_buffer_cpu(float[],i64)
 proto bf16[] bf16_buffer_cpu(bf16[],i64)
+proto bf16[] bf16_cucache(i64)
+proto bf16[] bf16_cupool(i64)
 proto int host_to_device(float_cpu,float_pp,i64)
 proto int float_cpu_print(float_cpu, array<int>)
 proto tuple<float_cpu, array<int>> load_image(str, int)
+
+proto bf16[] zeros_bf16_cuda(int)
+proto bf16[] randu_bf16_cuda(int)
+
 
 proto void float_buffer_print(float[],array<int>)
 proto void bf16_buffer_print(bf16[],array<int>)
@@ -34,6 +43,7 @@ proto void float_buffer_cucachefree(float[], int)
 
 
 #bf16
+proto bf16[] mma_tensors_bf16(bf16[],bf16[],int,int,int)
 proto bf16_pp bf16_cpu_cuda(bf16_cpu, int)
 proto bf16_cpu bf16_pp_cpu(bf16_pp,i64)
 proto int bf16_cpu_print(bf16_cpu, array<int>)
@@ -44,6 +54,8 @@ operation bf16[] bf16_pp_int_offby
 
 import warp
 import elementwise_kernels
+import cast_kernels
+import layout_ops
 
 import tensor_gpu
 import tensor_cpu
@@ -56,8 +68,10 @@ import dim_kernels
 import backprop
 import optim
 import dim_utils
+import mma.include
 import ops
-import relu
+import activations.include
+import losses.include
 
 
 def float[] float_buffer_cucache(float[] cpu_buffer, array<int> dims)
@@ -75,4 +89,5 @@ def int frost_prebuild()
 	&backprop.backs["view"] = view_backward
 	&backprop.backs["mse"] = mse_backward
 	&backprop.backs["ce"] = ce_backward
+	&backprop.backs["float_to_bf16"] = float_to_bf16_backward
 	return 0

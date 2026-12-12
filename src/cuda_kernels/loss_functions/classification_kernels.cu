@@ -5,10 +5,7 @@
 __global__ void crossentropy_softmax_backward_kernel1(float* dlogits,
                            const float* probs, const float* targets,
                            int B, int C) {
-
     int i = blockIdx.x * blockDim.x + threadIdx.x;
-    //int i = threadIdx.x;
-    
     
     if (i < B * C) {
         int b = i / (C);
@@ -17,7 +14,6 @@ __global__ void crossentropy_softmax_backward_kernel1(float* dlogits,
         float *dlogits_b = dlogits + b * C;
         const float *probs_b = probs + b * C;
 
-        //float ix = targets[v];
         float ix = targets[b * C + v]; // one-hot tensor
         float p = probs_b[v];
 

@@ -87,6 +87,9 @@ float* make_embedding_uniform(int N, float scale=0.05);
 float *make_orthogonal(size_t rows, size_t cols); 
 
 
+float* make_gpt_init_float(size_t N);
+
+
 void make_1_orthogonal(int n, float *w, size_t rows, size_t cols); 
 
 float *make_N_orthogonals(int N, size_t rows, size_t cols);

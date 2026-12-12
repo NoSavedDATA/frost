@@ -1,0 +1,16 @@
+kernel void float_to_bf16_k(float[] X, bf16[] Y, int B, int D)
+	var x = layout<float, B, D>(X)
+	var y = layout<bf16, B, D>(Y)
+	# y.copy(x)
+
+	int iters = B /| warps
+	int col_tiles = D/|32
+	int i=0
+	[0..iters,0..col_tiles] row_offset, col_offset
+		i+=i
+		int row = row_offset*warps + warp
+		int col = col_offset*32 + lane
+		
+		if row<B and col<D
+			y[row,col] = __float_to_bf16(x[row,col])
+	syncthreads()

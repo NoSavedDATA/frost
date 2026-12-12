@@ -1,0 +1,12 @@
+
+
+gpu void layout_copy(layout<bf16,m,n> x, layout<float,m,n> y)
+	int iters = m /| warps
+	int col_tiles = n/|32
+	[0..iters,0..col_tiles] row_offset, col_offset
+	# [0..1,0..1] row_offset, col_offset
+		int row = row_offset*warps + warp
+		int col = col_offset*32 + lane
+		if row<m and col<n
+			x[row,col] = __float_to_bf16(y[row,col])
+	syncthreads()

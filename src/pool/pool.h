@@ -8,9 +8,10 @@ constexpr int TSPANS = 64;
 
 struct TensorSpan {
     TensorSpan *next=nullptr, *prev=nullptr;
-    int N, elem_size, page_size=8<<10, pages=1, free_idx=0;
+    size_t elem_size, N, page_size=8<<10, pages=1;
+    int free_idx=0;
     void *addr;
-    TensorSpan(int);
+    TensorSpan(size_t);
 
     template<typename T>
     inline T *Allocate() {
@@ -35,7 +36,7 @@ struct TensorArena {
     inline T *Allocate(int size) {
         size = size*sizeof(T);
         int exp = round_up_pow2_exp(size);
-        int rsize = 1u << exp;
+        size_t rsize = 1u << exp;
 
         // std::cout << "alloc size " << size << "\n";
         // std::cout << "alloc exp " << exp << "\n";

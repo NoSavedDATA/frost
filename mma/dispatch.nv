@@ -1,0 +1,45 @@
+def int mma_backward(array<gpu_tensor> inp, array<gpu_tensor> out, any module)
+	var x = inp[0], y = inp[1]
+
+	int m = x.dims[:-1] reduce *
+	int n = x.dims[-1]
+	int p = y.dims[-2]
+
+	if x.type==float_t and y.type==float_t
+		matmul_backward(x.ptr, y.ptr,
+						x.getd(), y.getd(),
+						out[0].getd(), m, n, p)
+		return 0
+
+	if x.type==bf16_t
+		matmul_backward_dx_bf16(x.ptr_bf16, y.ptr_bf16,
+						x.getd_bf16(), nil,
+						out[0].getd_bf16(), m, n, p)
+
+	if y.type==bf16_t
+
+		matmul_backward_dw_mixed(x.ptr_bf16, y.ptr_bf16,
+						nil, y.getd(),
+						out[0].getd_bf16(), m, n, p)
+
+
+
+def gpu_tensor @(gpu_tensor a, gpu_tensor b)
+	int m = a.dims[:-1] reduce *, n = a.dims[-1], p = b.dims[-2]
+
+	array<int> new_dims = a.dims[:-1]
+	new_dims.append(p)
+
+	gpu_tensor ret = own gpu_tensor(new_dims.copy(), "none")
+
+	if a.type==float_t
+		ret.ptr = mma_tensors(a.ptr, b.ptr, m, n, p)
+	if a.type==bf16_t
+		ret.ptr_bf16 = mma_tensors_bf16(a.ptr_bf16, b.ptr_bf16, m, n, p)
+		ret.type = bf16_t
+
+	bool shall_prop = a.shall_prop or b.shall_prop
+	ret.shall_prop = shall_prop
+	if shall_prop
+		&backprop.register([a, b], [ret], "mma")
+	return ret

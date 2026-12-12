@@ -6,6 +6,8 @@ class optim_info
 	def float register(gpu_tensor x)
 		self.params.append(x)
 
+
+
 class gpu_tensor
 	array<int> dims
 	int dims_prod, type
@@ -20,6 +22,7 @@ class gpu_tensor
 		self.shall_prop = false
 		self.is_view = false
 		self.d = nil
+		self.d_bf16 = nil
 		self.type = float_t
 		if init=="xavu"
 			self.ptr = xavu_cuda(self.dims_prod, dims[0], dims[1])
@@ -27,8 +30,12 @@ class gpu_tensor
 		if init=="xavu_relu"
 			self.ptr = xavu_relu_cuda(self.dims_prod, dims[0], dims[1])
 			self.type = float_t
+		if init=="gpt"
+			self.ptr = gpt_init_cuda(self.dims_prod)
+			self.type = float_t
 		if init=="kaiming"
-			self.ptr = kaiming_cuda(self.dims_prod, dims[0], dims[1],1)
+			self.ptr = kaiming_cuda(self.dims_prod,
+							dims[0], dims[1],1)
 			self.type = float_t
 		if init=="kaiming_relu"
 			self.ptr = kaiming_cuda(self.dims_prod, dims[0], dims[1],1.4241)
@@ -57,6 +64,12 @@ class gpu_tensor
 		if init=="zeros_bf16"
 			self.ptr_bf16 = zeros_bf16_cuda(self.dims_prod)
 			self.type = bf16_t
+		if init=="bf16_pool"
+			self.ptr_bf16 = bf16_cupool(self.dims_prod)
+			self.type = bf16_t
+		if init=="bf16"
+			self.ptr_bf16 = bf16_cucache(self.dims_prod)
+			self.type = bf16_t
 		if init=="none"
 			0
 
@@ -67,9 +80,31 @@ class gpu_tensor
 			$optim_info.register(self)
 		return self.d
 
+	def bf16[] getd_bf16()
+		if !self.d_bf16
+			self.d_bf16 = zeros_bf16_cuda_pool(self.dims_prod)
+		if self.is_weight
+			$optim_info.register(self)
+		return self.d_bf16
+
 	def float as_weight()
 		self.is_weight = true
 		self.shall_prop = true
+
+	def gpu_tensor to_bf16()
+		var ret = own gpu_tensor(self.dims.copy(), "zeros_bf16")
+
+		var bs = self.dims[:-1] reduce *
+		int d = self.dims[-1]
+
+		launch [bs/|8] [256] float_to_bf16_k(
+									self.ptr, ret.ptr_bf16,
+									bs, d)
+
+		ret.shall_prop = self.shall_prop
+		if self.shall_prop
+			&backprop.register([self], [ret], "float_to_bf16")
+		return ret
 
 	def float print()
 		print(" ")
@@ -176,11 +211,19 @@ class gpu_tensor
 			return
 		# print("DISOWN TENSOR")
 		# print_void_ptrC(self)
-		self.ptr.cucachefree(self.dims_prod*4)
+		if self.type==float_t
+			self.ptr.cucachefree(self.dims_prod*4)
+		if self.type==bf16_t
+			cucachefree(self.ptr_bf16, self.dims_prod*2)
 
 
 
 
+def int float_to_bf16_backward(array<gpu_tensor> inp,
+							   array<gpu_tensor> out,
+							   any module)
+	# print("------float_to_bf16_backward")
+	0
 
 
 def gpu_tensor image_gpu_tensor(str path)

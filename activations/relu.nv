@@ -1,0 +1,63 @@
+kernel void relu_kernel(float[] y, float[] x, int n)
+	int idx = bx*1024 + tx
+	if idx>=n
+		return
+	if x[idx]>0
+		y[idx] = x[idx]
+	else
+		y[idx] = 0
+
+kernel void relu_backward_kernel(float[] y, float[] dx, float[] dy, int n)
+	int idx = bx*1024 + tx
+	if idx>=n
+		return
+	if y[idx]>0
+		dx[idx] += dy[idx]
+
+
+kernel void relu_bf16_k(bf16[] y, bf16[] x, int n)
+	int idx = bx*1024 + tx
+	if idx>=n
+		return
+	if x[idx]>0
+		y[idx] = x[idx]
+	else
+		y[idx] = 0
+
+kernel void relu_backward_bf16_k(bf16[] y, bf16[] dx, bf16[] dy, int n)
+	int idx = bx*1024 + tx
+	if idx>=n
+		return
+	if y[idx]>0
+		dx[idx] += dy[idx]
+
+
+def gpu_tensor relu(gpu_tensor x)
+	gpu_tensor ret
+
+	if x.type==float_t
+		ret = own gpu_tensor(x.dims.copy(), "zeros_cache")
+		launch [x.dims_prod/|1024] [1024] relu_kernel(
+								ret.ptr, x.ptr, x.dims_prod)
+	if x.type==bf16_t
+		ret = own gpu_tensor(x.dims.copy(), "zeros_bf16")
+		launch [x.dims_prod/|1024] [1024] relu_bf16_k(
+								ret.ptr_bf16, x.ptr_bf16, x.dims_prod)
+
+	ret.shall_prop = x.shall_prop
+	if x.shall_prop
+		&backprop.register([x], [ret], "relu")
+	return ret
+
+def int relu_backward(array<gpu_tensor> inp,
+			array<gpu_tensor> out, any module)
+	
+	var x = inp[0]
+	if x.type==float_t
+		launch [x.dims_prod/|1024] [1024] relu_backward_kernel(
+								out[0].ptr offby 0, x.getd() offby 0,
+								out[0].getd() offby 0, x.dims_prod)
+	if x.type==bf16_t
+		launch [x.dims_prod/|1024] [1024] relu_backward_bf16_k(
+								out[0].ptr_bf16, x.getd_bf16(),
+								out[0].getd_bf16(), x.dims_prod)

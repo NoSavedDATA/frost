@@ -2,12 +2,29 @@
 
 TensorArena tarena;
 
-TensorSpan::TensorSpan(int elem_size) : elem_size(elem_size) {
-    pages = std::max(1, (elem_size + page_size - 1) / page_size);
-    int total_bytes = pages * page_size;
+TensorSpan::TensorSpan(size_t elem_size) : elem_size(elem_size) {
+    // pages = std::max(1, (elem_size + page_size - 1) / page_size);
+    pages = std::max<size_t>(1, (elem_size + page_size - 1) / page_size);
+    size_t total_bytes = pages * page_size;
     N = total_bytes / elem_size;
+    if (N==0) {
+        std::cout << "\n\t\033[31mBad Tensor Span" << "\033[0m\n\n";
+        std::cout << "total_bytes: " << total_bytes << "\n"; 
+        std::cout << "elem_size: " << elem_size << "\n"; 
+        std::cout << "pages: " << pages << "\n"; 
+        std::exit(0);
+    }
 
     cudaMalloc(&addr, total_bytes);
+
+    cudaError_t err = cudaMalloc(&addr, total_bytes);
+    if (err != cudaSuccess) {
+        size_t free_mem = 0, total_mem = 0;
+        cudaMemGetInfo(&free_mem, &total_mem);
+        std::cout << "\n\n\033[31mGPU memory allocation failed: " << cudaGetErrorString(err) << "\033[0m\n\n";
+        std::cout << "\n\trequested " << (total_bytes >> 20) << " MB\n\tfree " << (free_mem >> 20) << " MB\n\ttotal " << (total_mem >> 20) << " MB\n";
+        std::exit(0);
+    }
 }
 
 

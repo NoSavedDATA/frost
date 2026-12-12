@@ -31,6 +31,7 @@ class backprop
 	def float backward()
 		for i=self.ops.size()-1, i>=0, -1
 			var op = self.ops[i]
+			# print("backward ", op.op)
 
 			bool shall_prop = false
 			for inp in op.inp
@@ -40,28 +41,38 @@ class backprop
 			if shall_prop
 				self.backward_one(op)
 
-
-
 		self.ops.clear()
 		self.grad_deps.clear()
 
 	def float backward_one(BackNode op)
+		# print("op: ", op.op, ", solved? ", op.solved)
+		# print_void_ptrC(op)
 		if op.solved
+			# print("RETURN SOLVED")
 			return 0
-		if !!op.out # if not loss
+		if op.out.size()>0 # if not loss
+		# if !!op.out # if not loss
+			# print("has output ", op.op)
 			for out in op.out
 				if !out
 					continue
 				if !self.grad_deps.has(out) or !out.shall_prop
 					continue
+				# for dep in self.grad_deps[out]
+				# 	print("dep ", dep.op)
+
 				for dep in self.grad_deps[out]
 					self.backward_one(dep)
 
+	
+		# print("BACKWARD: ", op.op)
 		self.backs[op.op](op.inp, op.out, op.module)
 		op.solved=true
 
 
-	def float register(array<gpu_tensor> inp, array<gpu_tensor> out, str op)
+
+	def float register(array<gpu_tensor> inp,
+					   array<gpu_tensor> out, str op)
 		if self.on
 			var node = own BackNode(inp, out, op)
 			self.ops.append(node)
@@ -72,17 +83,6 @@ class backprop
 		var node = own BackNode(inp, out, op)
 		node.module = module
 		self.ops.append(node)
-
-
-
-
-
-
-
-
-
-
-
 
 
 

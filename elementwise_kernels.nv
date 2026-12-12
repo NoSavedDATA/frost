@@ -6,3 +6,13 @@ kernel void set_kernel(float[] x, float val, int n)
 		return
 	x[idx] = val
 
+
+kernel void acc_tensors_bf16_k(bf16[] x, bf16[] y, int N)
+	int idx = bx*tN + tx
+	if idx>=N
+		return
+	x[idx] += y[idx]
+
+
+def void acc_tensors_bf16(bf16[] x, bf16[] y, int N)
+	launch [N/|1024] [1024] acc_tensors_bf16_k(x, y, N)

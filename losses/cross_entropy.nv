@@ -1,0 +1,60 @@
+kernel void ce_backward_bf16_k(bf16[] DY, bf16[] X, float[] Y, int M, int N)
+	var x = layout<bf16, M, N>(X)
+	var dy = layout<bf16, M, N>(DY)
+
+	int row = bx * warps + warp
+	if row >= M
+		return
+
+	int target = to_int(Y[row])
+	int col_tiles = N /| 32
+
+	float m_local = -finf
+	float d_local = 0.0
+
+	[0..col_tiles] col_offset
+		int col = col_offset * 32 + lane
+		if col < N
+			float val = x[row, col]
+			float m_new = max(m_local, val)
+			d_local = d_local * exp(m_local - m_new) + exp(val - m_new)
+			m_local = m_new
+
+	float row_max = warpMax_float(m_local)
+	float row_sum = warpSum_float(d_local * exp(m_local - row_max))
+	float inv_sum = 1.0 / row_sum
+
+	[0..col_tiles] col_offset
+		int col = col_offset * 32 + lane
+		if col < N
+			float prob = exp(x[row, col] - row_max) * inv_sum
+			float indicator = 0.0
+			if col == target
+				indicator = 1.0
+			dy[row, col] = prob - indicator
+
+
+def int ce_backward(array<gpu_tensor> inp, array<gpu_tensor> out, any module)
+	var y_hat = inp[0]
+	var y = inp[1]
+	int b = y_hat.dims[:-1] reduce *
+	int m = y_hat.dims[-1]
+
+	if y_hat.type==float_t
+		ce_backward_kernel(y_hat.getd(),
+						   y_hat.ptr, y.ptr,
+						   b, m)
+	if y_hat.type==bf16_t
+		int warps = 8
+		launch [b/|warps] [32*warps] ce_backward_bf16_k(
+						   y_hat.getd_bf16(),
+						   y_hat.ptr_bf16, y.ptr,
+						   b, m)
+
+
+
+def void ce_loss(gpu_tensor a, gpu_tensor b)
+	bool shall_prop = a.shall_prop or b.shall_prop
+	if shall_prop
+		array<BackNode> rets
+		&backprop.register([a, b], rets, "ce")

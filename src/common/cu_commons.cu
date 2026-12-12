@@ -153,6 +153,15 @@ float* make_min_float(size_t N) {
     return arr;
 }
 
+float* make_gpt_init_float(size_t N) {
+    std::normal_distribution<float> dist(0.0, 0.004);
+    float* arr = (float*)malloc(N * sizeof(float));
+    for (size_t i = 0; i < N; i++)
+        arr[i] = dist(WEIGHT_PRNG);
+    return arr;
+}
+
+
 float* make_xavier_uniform_float(size_t N, int fan_in, int fan_out) {
     float xavier_scale = sqrt(6/(float)(fan_in+fan_out));
 

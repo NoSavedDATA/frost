@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <cuda_runtime.h>
 
 #include "../common/cu_commons.h"
@@ -9,27 +10,116 @@
 using namespace nvcuda;
 
 
+extern "C" float matmul_backward_dx(Scope_Struct *scope_struct, float *inp, float *weight, float *dinp, float *dw, float *dout, int B, int C, int OC) {
+
+  float one = 1.0f, zero = 0.0f;
+  int tid = scope_struct->thread_id;
+  cudaStream_t stream = ThreadsStream[tid];
+
+  // &one - &zero: reset
+  // &one - &one: +=
+  // backwad to dx
+  cublasCheck(cublasGemmEx(cublas_handle, CUBLAS_OP_N,
+            CUBLAS_OP_N, C, B, OC, &one,
+            weight, CUBLAS_LOWP, C, dout, CUBLAS_LOWP, OC, &one,
+            dinp, CUBLAS_LOWP, C, cublas_compute,
+            CUBLAS_GEMM_DEFAULT_TENSOR_OP));
+  return 0;
+}
+
+
+extern "C" float matmul_backward_dw(Scope_Struct *scope_struct, float *inp, float *weight, float *dinp, float *dw, float *dout, int B, int C, int OC) {
+
+  float one = 1.0f, zero = 0.0f;
+  int tid = scope_struct->thread_id;
+  cudaStream_t stream = ThreadsStream[tid];
+
+  // &one - &zero: reset
+  // &one - &one: +=
+
+
+  // backward to weight, uses += in the backward pass (accumulate the gradient) by setting alpha=one
+  cublasCheck(cublasGemmEx(cublas_handle, CUBLAS_OP_N,
+            CUBLAS_OP_T, C, OC, B, &one,
+            inp, CUBLAS_LOWP, C, dout, CUBLAS_LOWP, OC, &one,
+            dw, CUBLAS_LOWP, C, cublas_compute,
+            CUBLAS_GEMM_DEFAULT_TENSOR_OP));
+
+  return 0;
+}
+
+extern "C" float matmul_backward_dx_bf16(Scope_Struct *scope_struct, uint16_t *inp, uint16_t *weight, uint16_t *dinp, float *dw, uint16_t *dout, int B, int C, int OC) {
+
+  float one = 1.0f, zero = 0.0f;
+  int tid = scope_struct->thread_id;
+  cudaStream_t stream = ThreadsStream[tid];
+
+
+  // std::cout << "matmul backward " << B << ", C " << C << ", OC " << OC << "\n";
+  // std::cout << "x " << inp << "\n";
+  // std::cout << "w " << weight << "\n";
+  // std::cout << "dinp " << dinp << "\n";
+  // std::cout << "dw " << dw << "\n";
+  // std::cout << "dout " << dout << "\n";
+
+  // &one - &zero: reset
+  // &one - &one: +=
+  // backwad to dx
+  cublasCheck(cublasGemmEx(cublas_handle, CUBLAS_OP_N,
+            CUBLAS_OP_N, C, B, OC, &one,
+            weight, CUDA_R_16BF, C,
+            dout, CUDA_R_16BF, OC, &one,
+            dinp, CUDA_R_16BF, C, cublas_compute,
+            CUBLAS_GEMM_DEFAULT_TENSOR_OP));
+  return 0;
+}
+
+
+extern "C" float matmul_backward_dw_mixed(Scope_Struct *scope_struct, uint16_t *inp, uint16_t *weight, uint16_t *dinp, float *dw, uint16_t *dout, int B, int C, int OC) {
+
+  float one = 1.0f, zero = 0.0f;
+  int tid = scope_struct->thread_id;
+  cudaStream_t stream = ThreadsStream[tid];
+
+  // &one - &zero: reset
+  // &one - &one: +=
+
+
+  // backward to weight, uses += in the backward pass (accumulate the gradient) by setting alpha=one
+  cublasCheck(cublasGemmEx(cublas_handle, CUBLAS_OP_N,
+            CUBLAS_OP_T, C, OC, B, &one,
+            inp, CUDA_R_16BF, C,
+            dout, CUDA_R_16BF, OC, &one,
+            dw, CUBLAS_LOWP, C, cublas_compute,
+            CUBLAS_GEMM_DEFAULT_TENSOR_OP));
+
+  return 0;
+}
+
+
 
 extern "C" float matmul_backward(Scope_Struct *scope_struct, float *inp, float *weight, float *dinp, float *dw, float *dout, int B, int C, int OC) {
 
   float one = 1.0f, zero = 0.0f;
   int tid = scope_struct->thread_id;
   cudaStream_t stream = ThreadsStream[tid];
-  // std::cout << "matmul backward " << B << ", C " << C << ", OC " << OC << "\n";
-
 
   // &one - &zero: reset
   // &one - &one: +=
   // backwad to dx
-  cublasCheck(cublasGemmEx(cublas_handle, CUBLAS_OP_N, CUBLAS_OP_N, C, B, OC, &one,
+  cublasCheck(cublasGemmEx(cublas_handle, CUBLAS_OP_N,
+            CUBLAS_OP_N, C, B, OC, &one,
             weight, CUBLAS_LOWP, C, dout, CUBLAS_LOWP, OC, &one,
-            dinp, CUBLAS_LOWP, C, cublas_compute, CUBLAS_GEMM_DEFAULT_TENSOR_OP));
+            dinp, CUBLAS_LOWP, C, cublas_compute,
+            CUBLAS_GEMM_DEFAULT_TENSOR_OP));
 
 
   // backward to weight, uses += in the backward pass (accumulate the gradient) by setting alpha=one
-  cublasCheck(cublasGemmEx(cublas_handle, CUBLAS_OP_N, CUBLAS_OP_T, C, OC, B, &one,
+  cublasCheck(cublasGemmEx(cublas_handle, CUBLAS_OP_N,
+            CUBLAS_OP_T, C, OC, B, &one,
             inp, CUBLAS_LOWP, C, dout, CUBLAS_LOWP, OC, &one,
-            dw, CUBLAS_LOWP, C, cublas_compute, CUBLAS_GEMM_DEFAULT_TENSOR_OP));
+            dw, CUBLAS_LOWP, C, cublas_compute,
+            CUBLAS_GEMM_DEFAULT_TENSOR_OP));
 
 
 
@@ -116,6 +206,30 @@ extern "C" float matmul_backward(Scope_Struct *scope_struct, float *inp, float *
   return 0;
 }
 
+
+void matmul_forward_bf16(uint16_t* out,
+                     uint16_t* inp, uint16_t* W,
+                     int B, int C, int OC, int thread_id) {
+  const float alpha = 1.0f;
+  const float beta = 0.0f;
+  
+  int tid = thread_id;
+  cudaStream_t stream = ThreadsStream[tid];
+
+    cublasCheck(cublasGemmEx(
+        cublas_handle,
+        CUBLAS_OP_T, CUBLAS_OP_N,
+        OC, B, C,
+        &alpha,
+        W,   CUDA_R_16BF, C,   // A: BF16
+        inp, CUDA_R_16BF, C,   // B: BF16
+        &beta,
+        out, CUDA_R_16BF, OC,  // C: BF16 (cast happens in the epilogue)
+        CUBLAS_COMPUTE_32F,    // Accumulate in FP32
+        CUBLAS_GEMM_DEFAULT    // Automatically picks BF16 Tensor Core kernels
+    ));
+}
+
 void matmul_forward(float* out,
                      float* inp, float* W,
                      int B, int C, int OC, int thread_id) {
@@ -127,8 +241,16 @@ void matmul_forward(float* out,
   int tid = thread_id;
   cudaStream_t stream = ThreadsStream[tid];
 
+  //  std::cout << "mma " << "\n";
+  // std::cout << "B: " << B << "\n";
+  // std::cout << "C: " << C << "\n";
+  // std::cout << "OC: " << OC << "\n";
+  // std::cout << "inp " << inp << "\n";
+  // std::cout << "out " << out << "\n";
+  // std::cout << "W " << W << "\n";
 
     cublasCheck(cublasSgemm(cublas_handle, CUBLAS_OP_T, CUBLAS_OP_N, OC, B, C, &alpha, W, C, inp, C, &beta, out, OC));
+    // std::cout << "mma post " << "\n";
   if (thread_id==0) {
     // constexpr int num_warps_x{4};
     // constexpr int num_warps_y{4};

@@ -1,17 +1,15 @@
 def int add_backward(array<gpu_tensor> inp, array<gpu_tensor> out, any module)
 	var x = inp[0]
-	float[] dx = x.getd(), dy = inp[1].getd()
-	var dout = out[0].getd()
-	acc_tensors(dx, dout, x.dims_prod)
-	acc_tensors(dy, dout, x.dims_prod)
-
-def int mma_backward(array<gpu_tensor> inp, array<gpu_tensor> out, any module)
-	var x = inp[0], y = inp[1]
-	int m=x.dims[0], n=x.dims[1], p=y.dims[0]
-	matmul_backward(x.ptr, inp[1].ptr,
-					x.getd(), y.getd(),
-					out[0].getd(), m, n, p)
-
+	if x.type==float_t
+		float[] dx = x.getd(), dy = inp[1].getd()
+		var dout = out[0].getd()
+		acc_tensors(dx, dout, x.dims_prod)
+		acc_tensors(dy, dout, x.dims_prod)
+	if x.type==bf16_t
+		bf16[] dx = x.getd_bf16(), dy = inp[1].getd_bf16()
+		var dout = out[0].getd_bf16()
+		acc_tensors_bf16(dx, dout, x.dims_prod)
+		acc_tensors_bf16(dy, dout, x.dims_prod)
 
 def int view_backward(array<gpu_tensor> inp, array<gpu_tensor> out, any module)
 	var x = inp[0]
@@ -29,16 +27,10 @@ def int mse_backward(array<gpu_tensor> inp, array<gpu_tensor> out, any module)
 						y_hat.ptr, inp[1].ptr,
 						y_hat.dims_prod)
 
-def int ce_backward(array<gpu_tensor> inp, array<gpu_tensor> out, any module)
-	var y_hat = inp[0]
-	ce_backward_kernel(y_hat.getd(),
-					   y_hat.ptr, inp[1].ptr,
-					   y_hat.dims[0], y_hat.dims[1])
 
 def gpu_tensor softmax(gpu_tensor a)
-	gpu_tensor ret = new gpu_tensor(a.dims, "none")
-	float[] probs = softmax_k(a.ptr, a.dims[0], a.dims[-1])
-	ret.ptr = probs
+	gpu_tensor ret = own gpu_tensor(a.dims.copy(), "none")
+	ret.ptr = softmax_k(a.ptr, a.dims[:-1] reduce *, a.dims[-1])
 	return ret
 
 
@@ -50,15 +42,26 @@ def gpu_tensor softmax(gpu_tensor a)
 
 
 
-
-
-
-
+kernel void add_tensors_k(bf16[] x, bf16[] y, bf16[] z,
+						 int N)
+	int idx = bx*tN + tx
+	if idx>=N
+		return
+	z[idx] = x[idx] + y[idx]
 
 
 def gpu_tensor +(gpu_tensor a, gpu_tensor b)
 	gpu_tensor ret = own gpu_tensor(a.dims.copy_own(), "none")
-	ret.ptr = add_tensors(a.ptr, b.ptr, a.dims_prod)
+
+	if a.type==float_t
+		ret.ptr = add_tensors(a.ptr, b.ptr, a.dims_prod)
+	if a.type==bf16_t
+		ret.ptr_bf16 = zeros_bf16_cuda(a.dims reduce *)
+		ret.type=bf16_t
+
+		int blocks = a.dims_prod /| 512
+		launch [blocks] [512] add_tensors_k(a.ptr_bf16, b.ptr_bf16,
+							 ret.ptr_bf16, a.dims_prod)
 
 	bool shall_prop = a.shall_prop or b.shall_prop
 	ret.shall_prop = shall_prop
@@ -67,17 +70,7 @@ def gpu_tensor +(gpu_tensor a, gpu_tensor b)
 	return ret
 
 
-def gpu_tensor @(gpu_tensor a, gpu_tensor b)
-	int m = a.dims[0], n = a.dims[1], p = b.dims[0]
 
-	gpu_tensor ret = own gpu_tensor([m,p], "none")
-	ret.ptr = mma_tensors(a.ptr, b.ptr, m, n, p)
-
-	bool shall_prop = a.shall_prop or b.shall_prop
-	ret.shall_prop = shall_prop
-	if shall_prop
-		&backprop.register([a, b], [ret], "mma")
-	return ret
 
 
 
@@ -126,12 +119,3 @@ def gpu_tensor mse_loss(gpu_tensor a, gpu_tensor b)
 	return ret
 
 
-
-def gpu_tensor ce_loss(gpu_tensor a, gpu_tensor b)
-	gpu_tensor ret = own gpu_tensor(a.dims.copy(), "none")
-	ret.ptr = add_tensors(a.ptr, b.ptr, a.dims_prod)
-	bool shall_prop = a.shall_prop or b.shall_prop
-	ret.shall_prop = shall_prop
-	if shall_prop
-		&backprop.register([a, b], [ret], "ce")
-	return ret
