@@ -1,0 +1,11 @@
+def void network_save<T>(str path, T obj)
+	var fd = c_open_write(path)
+	for each gpu_tensor in obj as p
+		c_write(fd, attr_name.size(),0)
+		c_write(fd, attr_name,0)
+		c_write(fd, p.type,0)
+		c_write(fd, p.dims.size(),0)
+		if p.type == float_t
+			var z = p.ptr.cpu(p.dims_prod)
+			c_write(fd, z, p.dims_prod * 4)
+	c_close(fd)

@@ -1,3 +1,15 @@
+kernel void idx_last_dim_k(
+		bf16[] Y, bf16[] X, float[] idx, int M, int N)
+	var x = layout<bf16,M,N>(X)
+
+	int i = bx * tN + tx
+
+	if i>=M
+		return
+
+	Y[i] = x[i, idx[i]]
+	
+
 
 class optim_info
 	array<gpu_tensor> params
@@ -106,7 +118,7 @@ class gpu_tensor
 			&backprop.register([self], [ret], "float_to_bf16")
 		return ret
 
-	def float print()
+	def void print()
 		print(" ")
 		self.print_dims()
 
@@ -120,7 +132,8 @@ class gpu_tensor
 
 		self.print_dims()
 		print(" ")
-	def float printd()
+
+	def void printd()
 		print(" ")
 		self.print_dims()
 		var z = self.d.cpu(self.dims_prod)
@@ -132,7 +145,7 @@ class gpu_tensor
 		if self.type==bf16_t
 			self.ptr_bf16.cpu(self.dims_prod).save(self.dims_prod, path)
 		else
-			print("Save float")
+			err("Unimplemented tensor save float")
 
 	def float print_dims()
 		self.dims.print()
@@ -205,6 +218,34 @@ class gpu_tensor
 		if self.shall_prop
 			&backprop.register([self], [view_gpu_tensor], "view")
 		return view_gpu_tensor
+	
+	def gpu_tensor Idx(gpu_tensor idx_tensor)
+		var ret = own gpu_tensor(idx_tensor.dims.copy(), "none")
+		if self.type == float_t
+			err("Unimplemented float tensor idx")
+
+		if self.type == bf16_t
+			ret.ptr_bf16 = bf16_cucache(idx_tensor.dims_prod)
+			ret.type = bf16_t
+			int warps = 16
+			int block = 32 * warps
+			int m = idx_tensor.dims_prod
+			launch [m /| 1024] [1024] idx_last_dim_k(
+							ret.ptr_bf16, self.ptr_bf16,
+							idx_tensor.ptr,
+							m, self.dims[-1])
+
+		return ret
+
+	def void _log()
+		if self.type==float_t
+			err("Unimplemented float tensor _log")
+		if self.type==bf16_t
+			int warps = 16
+			launch [self.dims_prod/|(32*warps)] [32*warps] inplace_log_k(
+							self.ptr_bf16,
+							self.dims_prod)
+
 
 	def void disown()
 		if self.is_view
@@ -214,6 +255,8 @@ class gpu_tensor
 		if self.type==float_t
 			self.ptr.cucachefree(self.dims_prod*4)
 		if self.type==bf16_t
+			# print("DISOWN BF16")
+			# print_void_ptrC(self.ptr_bf16)
 			cucachefree(self.ptr_bf16, self.dims_prod*2)
 
 

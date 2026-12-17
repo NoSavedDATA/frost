@@ -59,3 +59,67 @@ kernel void softmax_bf16_k(bf16[] X, bf16[] Y, int M, int N)
 		int col = col_offset * 32 + lane
 		if col < N
 			y[row, col] = exp(x[row, col] - row_max) * inv_sum
+
+
+def gpu_tensor softmax(gpu_tensor a)
+	gpu_tensor ret = own gpu_tensor(a.dims.copy(), "none")
+	print("softmax k")
+	print("m ", a.dims[:-1] reduce *)
+	print("n ", a.dims[-1]) 
+	print("x type: ", a.type)
+	print("bf16: ", bf16_t)
+	if a.type==float_t
+		ret.ptr = softmax_k(a.ptr, a.dims[:-1] reduce *, a.dims[-1])
+	if a.type==bf16_t
+		ret.ptr_bf16 = bf16_cucache(a.dims_prod)
+		ret.type = bf16_t
+		int warps = 8
+		int m = a.dims[:-1] reduce *
+		launch [m/|warps] [32*warps] softmax_bf16_k(a.ptr_bf16, ret.ptr_bf16, m, a.dims[-1])
+	return ret
+
+
+kernel void log_softmax_bf16_k(bf16[] X, bf16[] Y, int M, int N)
+	var x = layout<bf16, M, N>(X)
+	var y = layout<bf16, M, N>(Y)
+
+	int row = bx * warps + warp
+	if row >= M
+		return
+
+	int col_tiles = N /| 32
+
+	float m_local = -finf
+	float d_local = 0.0
+
+	[0..col_tiles] col_offset
+		int col = col_offset * 32 + lane
+		if col < N
+			float val = x[row, col]
+			float m_new = max(m_local, val)
+			d_local = d_local * exp(m_local - m_new) + exp(val - m_new)
+			m_local = m_new
+
+	float row_max = warpMax_float(m_local)
+	float row_sum = warpSum_float(d_local * exp(m_local - row_max))
+	float lse = row_max + ln(row_sum)
+
+	[0..col_tiles] col_offset
+		int col = col_offset * 32 + lane
+		if col < N
+			y[row, col] = x[row, col] - lse
+
+
+def gpu_tensor log_softmax(gpu_tensor a)
+	gpu_tensor ret = own gpu_tensor(a.dims.copy(), "none")
+	if a.type == float_t
+		# a.print()
+		err("Unimplemented log_softmax for float")
+		# ret.ptr = log_softmax_k(a.ptr, a.dims[:-1] reduce *, a.dims[-1])
+	if a.type == bf16_t
+		ret.ptr_bf16 = bf16_cucache(a.dims_prod)
+		ret.type = bf16_t
+		int warps = 8
+		int m = a.dims[:-1] reduce *
+		launch [m/|warps] [32*warps] log_softmax_bf16_k(a.ptr_bf16, ret.ptr_bf16, m, a.dims[-1])
+	return ret

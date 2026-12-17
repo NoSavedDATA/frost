@@ -2,4 +2,41 @@
 
 def void gpu_tensor_set(gpu_tensor x, float val)
 	int n = x.dims_prod
-	launch [n/|256] [256] set_kernel(x.ptr offby 0, val, n)
+	launch [n/|256] [256] set_kernel(x.ptr, val, n)
+
+
+def gpu_tensor gpu_tensor_opposite(gpu_tensor x)
+	var ret = new gpu_tensor(x.dims.copy(), "zeros_cache")
+
+	int N = x.dims reduce *
+
+	int blocks = min(N/|1024, 192)
+	int Tr = N /| (blocks*1024)
+
+
+	if x.type==float_t
+		launch [blocks] [1024] opposite_kernel_bf16(
+							ret.ptr, x.ptr, Tr, N)
+	if x.type==bf16_t
+		err("opposite not implemented for bf16")
+	
+	
+	return ret
+
+
+def gpu_tensor gpu_tensor_exp(gpu_tensor x)
+	var ret = new gpu_tensor(x.dims.copy(), "zeros_cache")
+
+	int N = x.dims reduce *
+
+	int blocks = min(N/|1024, 192)
+	int Tr = N /| (blocks*1024)
+
+	if x.type==float_t
+		launch [blocks] [1024] exp_kernel_bf16(
+							ret.ptr, x.ptr, Tr, N)
+	if x.type==bf16_t
+		err("opposite not implemented for bf16")
+	
+	
+	return ret

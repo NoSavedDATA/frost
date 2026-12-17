@@ -59,7 +59,6 @@ extern "C" float *gpt_init_cuda(Scope_Struct *scope_struct, int size){
     float *tensor_cpu = make_gpt_init_float(size);
     float *tensor_ptr;
     cudaMalloc(&tensor_ptr, size*4);
-    // float *tensor_ptr = tarena.Allocate<float>(size);
     cudaCheck(cudaMemcpyAsync(tensor_ptr, tensor_cpu, size*4, cudaMemcpyHostToDevice, ThreadsStream[scope_struct->thread_id]));
     free(tensor_cpu);
     return tensor_ptr;

@@ -20,10 +20,10 @@ struct TensorCache {
     }
 
     template<typename T>
-    inline T *Allocate(int size) {
-        size = size*sizeof(T);
-        int exp = round_up_pow2_exp(size);
-        size_t rsize = 1u << exp;
+    inline T *Allocate(size_t size) {
+        size_t bytes = size * sizeof(T);
+        int exp = round_up_pow2_exp(bytes);
+        size_t rsize = 1ULL << exp;
 
         T *tensor_ptr;
         if (!cur[exp]) {
@@ -50,7 +50,7 @@ struct TensorCache {
         return tensor_ptr;
     }
 
-    inline void Free(void *ptr, int size) {
+    inline void Free(void *ptr, size_t size) {
         // std::cout << "free in cache: " << ptr << "\n";
         // std::cout << "size: " << size << "\n";
         int exp = round_up_pow2_exp(size);

@@ -16,3 +16,32 @@ kernel void acc_tensors_bf16_k(bf16[] x, bf16[] y, int N)
 
 def void acc_tensors_bf16(bf16[] x, bf16[] y, int N)
 	launch [N/|1024] [1024] acc_tensors_bf16_k(x, y, N)
+
+
+kernel void inplace_log_k(bf16[] x, int N)
+	int idx = bx*tN + tx
+	if idx>=N
+		return
+	x[idx] = ln(x[idx])
+
+
+
+
+kernel void opposite_kernel_bf16(float[] y, float[] x, int Tr, int N)
+	int row_view = bx*Tr*1024
+	float _sum = 0
+	[0..Tr] i
+		int col = i*1024 + tx
+		int idx = row_view + col
+		if (idx<N)
+			y[idx] = -x[idx]
+
+
+kernel void exp_kernel_bf16(float[] y, float[] x, int Tr, int N)
+	int row_view = bx*Tr*1024
+	float _sum = 0
+	[0..Tr] i
+		int col = i*1024 + tx
+		int idx = row_view + col
+		if (idx<N)
+			y[idx] = exp(x[idx])

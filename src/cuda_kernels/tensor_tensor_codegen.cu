@@ -264,6 +264,9 @@ extern "C" void neve_gpu_launch(char *fn, char *ptx,
         nullptr
     );
 
+        // std::cout << ptx << "\n";
+    // std::cout << "kernel stream: " << fn << ": " << tid << "\n";
+
 
     if (res != CUDA_SUCCESS) {
         std::cout << "--KERNEL ERROR " << res << "\n";

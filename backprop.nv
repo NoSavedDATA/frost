@@ -41,6 +41,7 @@ class backprop
 			if shall_prop
 				self.backward_one(op)
 
+	
 		self.ops.clear()
 		self.grad_deps.clear()
 
@@ -83,13 +84,4 @@ class backprop
 		var node = own BackNode(inp, out, op)
 		node.module = module
 		self.ops.append(node)
-
-
-
-
-
-
-
-
-
 

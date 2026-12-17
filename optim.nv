@@ -10,16 +10,50 @@
 #		tarena_reset()
 
 
+
+
+kernel void grad_norm_sq_k(float[] d, float[] grad_norm_sq, int n)
+	var warp_sums = layout<float, 32, smem>()
+
+	int i = bx*1024 + tx
+	float val = 0.0
+	if i < n
+		float g = d[i]
+		val = g * g
+
+	# Reduce within each warp
+	float w_sum = warpSum_float(val)
+	if lane == 0
+		warp_sums[warp] = w_sum
+	syncthreads()
+
+	# First warp reduces the 32 warp sums
+	if warp == 0
+		float b_sum = warp_sums[lane]
+		b_sum = warpSum_float(b_sum)
+		if lane == 0
+			atomicAdd(grad_norm_sq, b_sum)
+
+
+
 kernel void AdamW_k(float[] param, float[] d, float[] m, float[] v,
 					float lr, int n, float beta1, float beta2,
 					float beta1_correction, float beta2_correction,
-					float eps, float wd)
+					float eps, float wd, float[] grad_norm_sq,
+					float max_norm)
 	int i = bx*1024 + tx
 	if i>=n
 		return
 
-	float m_i = (1-beta1)*d[i] + beta1*m[i]
-	float v_i = (1-beta2)*(d[i]*d[i]) + beta2*v[i]
+	float total_norm = sqrt(grad_norm_sq[0])
+	float clip_coef = max_norm / (total_norm + 0.000001)
+	if clip_coef > 1.0
+		clip_coef = 1.0
+
+	float g = d[i] * clip_coef
+
+	float m_i = (1-beta1)*g + beta1*m[i]
+	float v_i = (1-beta2)*(g*g) + beta2*v[i]
 	m[i] = m_i
 	v[i] = v_i
 
@@ -32,13 +66,21 @@ kernel void AdamW_bf16_k(float[] param, bf16[] param_bf16,
 					float[] d, float[] m, float[] v,
 					float lr, int n, float beta1, float beta2,
 					float beta1_correction, float beta2_correction,
-					float eps, float wd)
+					float eps, float wd, float[] grad_norm_sq,
+					float max_norm)
 	int i = bx*1024 + tx
 	if i>=n
 		return
 
-	float m_i = (1-beta1)*d[i] + beta1*m[i]
-	float v_i = (1-beta2)*(d[i]*d[i]) + beta2*v[i]
+	float total_norm = sqrt(grad_norm_sq[0])
+	float clip_coef = max_norm / (total_norm + 0.000001)
+	if clip_coef > 1.0
+		clip_coef = 1.0
+
+	float g = d[i] * clip_coef
+
+	float m_i = (1-beta1)*g + beta1*m[i]
+	float v_i = (1-beta2)*(g*g) + beta2*v[i]
 	m[i] = m_i
 	v[i] = v_i
 
@@ -50,7 +92,7 @@ kernel void AdamW_bf16_k(float[] param, bf16[] param_bf16,
 
 
 class AdamW
-	float lr, beta1, beta2, wd, eps
+	float lr, beta1, beta2, wd, eps, max_norm
 	array<gpu_tensor> m, v
 	int ts
 
@@ -60,10 +102,22 @@ class AdamW
 		self.beta2 = beta2
 		self.ts = 1
 		self.wd = 0.01
+		self.max_norm = 1.0
 		self.eps = 0.0000001
 
 	def float step()
 		int i=0
+		float[] grad_norm = zeros_cucache(1)
+		for param in $optim_info.params
+			int N = param.dims_prod
+			launch [N/|1024] [1024] grad_norm_sq_k(
+										param.d,
+										grad_norm, N)
+		# if self.ts%16==0
+		# 	var z = grad_norm.cpu(1)
+		# 	z.print([1])
+
+
 		for param in $optim_info.params
 			if i+1>self.v.size()
 				self.m.append(new gpu_tensor(param.dims, "zeros"))
@@ -72,20 +126,23 @@ class AdamW
 			float beta1_correction = 1.0-pow(self.beta1, self.ts)
 			float beta2_correction = 1.0-pow(self.beta2, self.ts)
 
+			int N = param.dims_prod
 
 
 			if param.type==float_t
-				launch [param.dims_prod/|1024] [1024] AdamW_k(param.ptr,
+				launch [N/|1024] [1024] AdamW_k(param.ptr,
 								 param.d,
 								 self.m[i].ptr,
 								 self.v[i].ptr,
-								 self.lr, param.dims_prod,
+								 self.lr, N,
 								 self.beta1, self.beta2,
 								 beta1_correction, beta2_correction,
-								 self.eps, self.wd
+								 self.eps, self.wd,
+								 grad_norm, self.max_norm
 							 )
 			if param.type==bf16_t
-				launch [param.dims_prod/|1024] [1024] AdamW_bf16_k(param.ptr,
+				launch [N/|1024] [1024] AdamW_bf16_k(
+							 	 param.ptr,
 								 param.ptr_bf16,
 								 param.d,
 								 self.m[i].ptr,
@@ -93,11 +150,13 @@ class AdamW
 								 self.lr, param.dims_prod,
 								 self.beta1, self.beta2,
 								 beta1_correction, beta2_correction,
-								 self.eps, self.wd
+								 self.eps, self.wd,
+								 grad_norm, self.max_norm
 							 )
 			
 			param.d=nil
 			i=i+1
+		grad_norm.cucachefree(4)
 		self.ts = self.ts+1
 		$optim_info.params.clear()
 		tarena_reset()

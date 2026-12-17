@@ -1,0 +1,6 @@
+
+def void eval_mode<T>(T model)
+	&backprop.on = false
+	for each gpu_tensor in model as p
+		if p.is_weight
+			p.shall_prop = false

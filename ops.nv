@@ -1,3 +1,4 @@
+
 def int add_backward(array<gpu_tensor> inp, array<gpu_tensor> out, any module)
 	var x = inp[0]
 	if x.type==float_t
@@ -18,26 +19,11 @@ def int view_backward(array<gpu_tensor> inp, array<gpu_tensor> out, any module)
 	acc_tensors(dx, dout, x.dims_prod)
 
 
-
-
-
 def int mse_backward(array<gpu_tensor> inp, array<gpu_tensor> out, any module)
 	var y_hat = inp[0]
 	mse_backward_kernel(y_hat.getd(),
 						y_hat.ptr, inp[1].ptr,
 						y_hat.dims_prod)
-
-
-def gpu_tensor softmax(gpu_tensor a)
-	gpu_tensor ret = own gpu_tensor(a.dims.copy(), "none")
-	ret.ptr = softmax_k(a.ptr, a.dims[:-1] reduce *, a.dims[-1])
-	return ret
-
-
-
-
-
-
 
 
 

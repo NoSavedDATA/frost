@@ -42,6 +42,9 @@ proto float[] float_cpu_cupool(float_cpu, int)
 proto void float_buffer_cucachefree(float[], int)
 
 
+proto void threadfence()
+# proto void _atomicAdd(any,any)
+
 #bf16
 proto bf16[] mma_tensors_bf16(bf16[],bf16[],int,int,int)
 proto bf16_pp bf16_cpu_cuda(bf16_cpu, int)
@@ -54,6 +57,7 @@ operation bf16[] bf16_pp_int_offby
 
 import warp
 import elementwise_kernels
+import dim_kernels
 import cast_kernels
 import layout_ops
 
@@ -62,7 +66,6 @@ import tensor_cpu
 
 
 import elementwise
-import dim_kernels
 
 
 import backprop
@@ -72,6 +75,9 @@ import mma.include
 import ops
 import activations.include
 import losses.include
+
+import save
+import modes
 
 
 def float[] float_buffer_cucache(float[] cpu_buffer, array<int> dims)

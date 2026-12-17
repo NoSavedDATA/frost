@@ -154,7 +154,7 @@ float* make_min_float(size_t N) {
 }
 
 float* make_gpt_init_float(size_t N) {
-    std::normal_distribution<float> dist(0.0, 0.004);
+    std::normal_distribution<float> dist(0.0, 0.02);
     float* arr = (float*)malloc(N * sizeof(float));
     for (size_t i = 0; i < N; i++)
         arr[i] = dist(WEIGHT_PRNG);

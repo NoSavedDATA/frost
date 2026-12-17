@@ -31,7 +31,7 @@ kernel void ce_backward_bf16_k(bf16[] DY, bf16[] X, float[] Y, int M, int N)
 			float indicator = 0.0
 			if col == target
 				indicator = 1.0
-			dy[row, col] = prob - indicator
+			dy[row, col] = (prob - indicator) / M
 
 
 def int ce_backward(array<gpu_tensor> inp, array<gpu_tensor> out, any module)

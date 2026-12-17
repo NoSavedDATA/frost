@@ -50,15 +50,8 @@ kernel void argmax_k(float[] y, float[] x, int m, int n)
 	if row<m
 		y[row] = max_id
 
-def gpu_tensor gpu_tensor_argmax(gpu_tensor x, int dim=-1)
-	int m, n
-	array<int> new_dims
-	new_dims, m, n = get_reduced_dims(x.dims)
-	gpu_tensor ret = new gpu_tensor(new_dims, "zeros")
-	launch [m/|8] [256] argmax_k(ret.ptr offby 0, x.ptr offby 0, m, n)
-	return ret
 
-kernel void mean_kernel(float[] y, float[] x, int m, int n)
+kernel void mean_axis_kernel(float[] y, float[] x, int m, int n)
 	var v = layout<float,m,n>(x)
 	
 	int row = bx*8 + warp
@@ -73,13 +66,30 @@ kernel void mean_kernel(float[] y, float[] x, int m, int n)
 	if row<m
 		y[row] = sum / n
 
-def gpu_tensor gpu_tensor_mean(gpu_tensor x, int dim=-1)
-	int m, n
-	array<int> new_dims
-	new_dims, m, n = get_reduced_dims(x.dims)
-	gpu_tensor ret = new gpu_tensor(new_dims, "zeros")
-	launch [m/|8] [256] mean_kernel(ret.ptr offby 0, x.ptr offby 0, m, n)
-	return ret
 
 
 
+kernel void mean_kernel_bf16(float[] y,  bf16[] x, int Tr, int N)
+	var sm = layout<float,32,smem>()
+	int row_view = bx*Tr*1024
+	float _sum = 0
+	[0..Tr] i
+		int col = i*1024 + tx
+		int idx = row_view + col
+		float val
+		if row_view + col <N
+			val = x[row_view + col]
+		else
+			val = 0
+		_sum += val
+
+	_sum = warpSum_float(_sum)
+	if lane == 0
+		sm[warp] = _sum
+
+	syncthreads()
+
+	if warp==0
+		float block_sum = warpSum_float(sm[lane])
+		if lane==0
+			atomicAdd(y, block_sum / N)

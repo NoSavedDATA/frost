@@ -11,3 +11,35 @@ def tuple<array<int>,int,int> get_reduced_dims(array<int> dims)
 		n = dims[-1]
 
 	return new_dims, m, n
+
+
+def gpu_tensor gpu_tensor_mean(gpu_tensor x, int dim=-1)
+	int m, n
+	array<int> new_dims
+	new_dims, m, n = get_reduced_dims(x.dims)
+	gpu_tensor ret = new gpu_tensor(new_dims, "none")
+	if x.type==float_t
+		ret.ptr = zeros_cucache(ret.dims_prod)
+		launch [m/|8] [256] mean_axis_kernel(ret.ptr, x.ptr, m, n)
+	if x.type==bf16_t
+		ret.ptr = zeros_cucache(ret.dims_prod)
+		ret.dims_prod = 1
+		ret.dims = [1]
+
+		int N = x.dims reduce *
+
+		int blocks = min(N/|1024, 192)
+		int Tr = N /| (blocks*1024)
+
+		launch [blocks] [1024] 32*4 mean_kernel_bf16(
+							ret.ptr, x.ptr_bf16, Tr, N)
+	return ret
+
+
+def gpu_tensor gpu_tensor_argmax(gpu_tensor x, int dim=-1)
+	int m, n
+	array<int> new_dims
+	new_dims, m, n = get_reduced_dims(x.dims)
+	gpu_tensor ret = new gpu_tensor(new_dims, "zeros")
+	launch [m/|8] [256] argmax_k(ret.ptr offby 0, x.ptr offby 0, m, n)
+	return ret
