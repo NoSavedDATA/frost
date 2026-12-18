@@ -38,38 +38,27 @@ class gpu_tensor
 		self.type = float_t
 		if init=="xavu"
 			self.ptr = xavu_cuda(self.dims_prod, dims[0], dims[1])
-			self.type = float_t
 		if init=="xavu_relu"
 			self.ptr = xavu_relu_cuda(self.dims_prod, dims[0], dims[1])
-			self.type = float_t
 		if init=="gpt"
 			self.ptr = gpt_init_cuda(self.dims_prod)
-			self.type = float_t
 		if init=="kaiming"
 			self.ptr = kaiming_cuda(self.dims_prod,
 							dims[0], dims[1],1)
-			self.type = float_t
 		if init=="kaiming_relu"
 			self.ptr = kaiming_cuda(self.dims_prod, dims[0], dims[1],1.4241)
-			self.type = float_t
 		if init=="conv"
 			self.ptr = conv_w_cuda(self.dims_prod,dims[1]*dims[-2]*dims[-1],0,1)
-			self.type = float_t
 		if init=="randu"
 			self.ptr = randu_cuda(self.dims_prod)
-			self.type = float_t
 		if init=="zeros"
 			self.ptr = zeros_cuda(self.dims_prod)
-			self.type = float_t
 		if init=="zeros_cache"
 			self.ptr = zeros_cucache(self.dims_prod)
-			self.type = float_t
 		if init=="zeros_pool"
 			self.ptr = zeros_cuda_pool(self.dims_prod)
-			self.type = float_t
 		if init=="ones"
 			self.ptr = ones_cuda(self.dims_prod)
-			self.type = float_t
 		if init=="randu_bf16"
 			self.ptr_bf16 = randu_bf16_cuda(self.dims_prod)
 			self.type = bf16_t
@@ -253,7 +242,7 @@ class gpu_tensor
 		# print("DISOWN TENSOR")
 		# print_void_ptrC(self)
 		if self.type==float_t
-			self.ptr.cucachefree(self.dims_prod*4)
+			cucachefree(self.ptr,self.dims_prod*4)
 		if self.type==bf16_t
 			# print("DISOWN BF16")
 			# print_void_ptrC(self.ptr_bf16)

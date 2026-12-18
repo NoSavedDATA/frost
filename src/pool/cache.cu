@@ -12,4 +12,13 @@ extern "C" void cucachefree(Scope_Struct *ctx, void *ptr, int size) {
     // std::cout << "cucache free: " << ptr << "\n";
     // std::cout << "size: " << size << "\n";
     __tcache__.Free(ptr, size);
+    // std::exit(0);
+}
+
+
+extern "C" void cucachefree_print(Scope_Struct *ctx, void *ptr, int size) {
+    std::cout << "cucache free: " << ptr << "\n";
+    std::cout << "size: " << size << "\n";
+    __tcache__.Free(ptr, size);
+    // std::exit(0);
 }

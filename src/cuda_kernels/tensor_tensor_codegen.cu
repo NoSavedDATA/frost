@@ -2,6 +2,8 @@
 #include <iostream>
 #include <cuda_runtime.h>
 
+#include <execinfo.h>
+#include <unistd.h>
 
 #include "../../../src/nsk_cpp.h"
 
@@ -204,6 +206,52 @@ std::string extract_ptx_functions(const std::string& ptx, const std::vector<std:
 static std::unordered_map<std::string, CUfunction> kernel_cache;
 static std::mutex cache_mutex;
 
+
+// extern "C" void neve_gpu_launch(char *fn, char *ptx,
+//         int tid,
+//         int gx, int gy, int gz, int bx, int by, int bz,
+//         int smem,
+//         void **args) {
+//
+//     auto check_cuda = [&](CUresult r, const char* stage) {
+//         if (r != CUDA_SUCCESS) {
+//             const char *name, *str;
+//             cuGetErrorName(r, &name);
+//             cuGetErrorString(r, &str);
+//             fprintf(stderr, "[%s] %s ERROR: %s - %s\n", fn, stage, name, str);
+//             // fprintf(stderr, "--- PTX ---\n%s\n-----------\n", ptx);
+//             FILE* f = fopen("failed_kernel.ptx", "w");
+//             if (f) { fputs(ptx, f); fclose(f); }
+//             abort();
+//         }
+//     };
+//
+//     cuInit(0);
+//     CUcontext ctx;
+//     cuCtxGetCurrent(&ctx);
+//     if (!ctx) { fprintf(stderr, "No active CUDA context\n"); abort(); }
+//
+//     CUfunction kernel = nullptr;
+//     std::string cache_key = std::string(fn) + ptx;
+//
+//     {
+//         std::lock_guard<std::mutex> lock(cache_mutex);
+//         auto it = kernel_cache.find(cache_key);
+//         if (it != kernel_cache.end()) {
+//             kernel = it->second;
+//         } else {
+//             CUmodule gpuModule = nullptr;
+//             check_cuda(cuModuleLoadDataEx(&gpuModule, ptx, 0, nullptr, nullptr), "LOAD");
+//             check_cuda(cuModuleGetFunction(&kernel, gpuModule, fn), "GET_FN");
+//             kernel_cache[cache_key] = kernel;
+//         }
+//     }
+//
+//     check_cuda(cuLaunchKernel(kernel, gx, gy, gz, bx, by, bz, smem, ThreadsStream[tid], args, nullptr), "LAUNCH");
+//     check_cuda(cuStreamSynchronize(ThreadsStream[tid]), "SYNC");
+//
+// }
+
 extern "C" void neve_gpu_launch(char *fn, char *ptx,
         int tid,
         int gx, int gy, int gz, int bx, int by, int bz,
@@ -226,14 +274,14 @@ extern "C" void neve_gpu_launch(char *fn, char *ptx,
     {
         std::lock_guard<std::mutex> lock(cache_mutex);
         auto it = kernel_cache.find(cache_key);
-        
+
         if (it != kernel_cache.end()) {
             kernel = it->second; // Use cached kernel
         } else {
             std::cout << "NOT IN CACHE " << fn << "\n";
             CUmodule gpuModule;
             cuModuleLoadDataEx(&gpuModule, ptx, 0, nullptr, nullptr);
-            
+
             CUresult res = cuModuleGetFunction(&kernel, gpuModule, fn);
             if (res != CUDA_SUCCESS) {
                 const char *name;
@@ -245,9 +293,11 @@ extern "C" void neve_gpu_launch(char *fn, char *ptx,
                 std::cout << "LAUNCH ERROR" << "\n";
                 printf("%s: %s\n", name, str);
                 // std::cout << ptx << "\n";
+                FILE* f = fopen("failed_kernel.ptx", "w");
+                if (f) { fputs(ptx, f); fclose(f); }
                 abort();
             }
-            
+
             // Save to cache (leak is prevented because we reuse this one module)
             kernel_cache[cache_key] = kernel; 
         }

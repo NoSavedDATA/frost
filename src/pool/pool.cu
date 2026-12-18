@@ -12,7 +12,7 @@ TensorSpan::TensorSpan(size_t elem_size) : elem_size(elem_size) {
         std::cout << "total_bytes: " << total_bytes << "\n"; 
         std::cout << "elem_size: " << elem_size << "\n"; 
         std::cout << "pages: " << pages << "\n"; 
-        std::exit(0);
+        std::exit(1);
     }
 
     cudaMalloc(&addr, total_bytes);
@@ -23,7 +23,7 @@ TensorSpan::TensorSpan(size_t elem_size) : elem_size(elem_size) {
         cudaMemGetInfo(&free_mem, &total_mem);
         std::cout << "\n\n\033[31mGPU memory allocation failed: " << cudaGetErrorString(err) << "\033[0m\n\n";
         std::cout << "\n\trequested " << (total_bytes >> 20) << " MB\n\tfree " << (free_mem >> 20) << " MB\n\ttotal " << (total_mem >> 20) << " MB\n";
-        std::exit(0);
+        std::exit(1);
     }
 }
 
@@ -41,7 +41,7 @@ void TensorArena::Reset() {
             span=span->prev;
             if (j++>99999) {
                 std::cout << "TArena POST J>10" << "\n";
-                std::exit(0);
+                std::exit(1);
             }
         }
         cur_span[i] = head;

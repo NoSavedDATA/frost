@@ -34,7 +34,7 @@ struct TensorCache {
                 // std::cout << "\n\t\033[33m" << << "\033[0m\n\n";
                 std::cout << "\n\n\033[31mGPU memory allocation failed: " << cudaGetErrorString(err) << "\033[0m\n\n";
                 std::cout << "\n\trequested " << (rsize >> 20) << " MB\n\tfree " << (free_mem >> 20) << " MB\n\ttotal " << (total_mem >> 20) << " MB\n";
-                std::exit(0);
+                std::exit(1);
             }
         } else {
             tensor_ptr = (T*)cur[exp]->tensor_ptr;
@@ -42,19 +42,13 @@ struct TensorCache {
             cur[exp] = cur[exp]->prev;
             delete _cur;
         }
-        // std::cout << "alloc size " << size << "\n";
-        // std::cout << "alloc exp " << exp << "\n";
-        // std::cout << "alloc rsize " << rsize << "\n";
-        // std::cout << "ptr " << tensor_ptr<< "\n";
-        // std::cout << "\n";
         return tensor_ptr;
     }
 
     inline void Free(void *ptr, size_t size) {
-        // std::cout << "free in cache: " << ptr << "\n";
-        // std::cout << "size: " << size << "\n";
+        if (!ptr) return;
+
         int exp = round_up_pow2_exp(size);
-        // std::cout << "exp: " << exp << "\n";
 
         if (!cur[exp]) {
             cur[exp] = new TensorStack();

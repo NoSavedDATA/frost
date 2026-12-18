@@ -41,6 +41,8 @@ proto float[] float_cpu_cuda(float_cpu, int)
 proto float[] float_cpu_cupool(float_cpu, int)
 proto void float_buffer_cucachefree(float[], int)
 
+proto void cucachefree(any, int)
+
 
 proto void threadfence()
 # proto void _atomicAdd(any,any)

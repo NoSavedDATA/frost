@@ -1,7 +1,7 @@
 
 
 kernel void set_kernel(float[] x, float val, int n)
-	int idx = bx*256 + tx
+	int idx = bx*tN + tx
 	if idx>=n
 		return
 	x[idx] = val
@@ -28,20 +28,20 @@ kernel void inplace_log_k(bf16[] x, int N)
 
 
 kernel void opposite_kernel_bf16(float[] y, float[] x, int Tr, int N)
-	int row_view = bx*Tr*1024
+	int row_view = bx*Tr*tN
 	float _sum = 0
 	[0..Tr] i
-		int col = i*1024 + tx
+		int col = i*tN + tx
 		int idx = row_view + col
 		if (idx<N)
 			y[idx] = -x[idx]
 
 
 kernel void exp_kernel_bf16(float[] y, float[] x, int Tr, int N)
-	int row_view = bx*Tr*1024
+	int row_view = bx*Tr*tN
 	float _sum = 0
 	[0..Tr] i
-		int col = i*1024 + tx
+		int col = i*tN + tx
 		int idx = row_view + col
 		if (idx<N)
 			y[idx] = exp(x[idx])
